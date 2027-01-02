@@ -1,0 +1,821 @@
+# Silly Tavern on Single Board Computer (SBC)
+
+->![OrangePi Miku](https://raw.githubusercontent.com/NGRBot/rentryGuides/refs/heads/main/SillyTavernOnSBC/x45wm9.png)<-
+
+## **Purpose of this Guide**
+I wrote this to document how to set up Silly Tavern on an SBC. It's since become my running log of a more general "roleplay server" that does a bunch of other stuff as well, so I can remember what I did. YMMV. 
+
+## **Why Use Silly Tavern on an SBC?**  
+Running Silly Tavern on a Single Board Computer (SBC) offers several advantages:  
+- **Intranet and Internet Access:** Easily access your models and cards from any web browser within your local network, or the internet using Tailscale
+- **Centralized Management:** Consolidate all cards and API endpoints in one location for access from multiple devices
+- **Learning Opportunity:** Gain hands-on experience with lower-level networking concepts (focused here on Ubuntu)
+- **Compact and Efficient:** A headless setup (no monitor or keyboard) keeps the system compact—about the size of a deck of cards—and uses only ~15W of power
+
+
+## TOC
+[TOC3]
+
+### **What You Need / Hardware Requirements:**  
+- SBC with minimum 1GB RAM and 16GB storage, running a modern version of Ubuntu. 
+	- More on minimum requirements below: https://rentry.org/SillyTavernOnSBC#more-about-minimum-hardware-requirements
+	- Guide is based on my setup of an **Orange Pi 3B** and an **Orange Pi Zero 2W**, both running Ubuntu OS
+- Access to intranet via ethernet or Wi-Fi. This guide assumes you're using WiFi.
+- Monitor, keyboard, and mouse for initial setup. These can be set aside after going headless.  
+
+### **Other Essentials:**  
+- Basic Linux knowledge and a willingness to learn more.  
+- Deepseek/ChatGPT/Claude to troubleshoot and answer questions along the way. LLM make the esoteric work of Linux configuration much easier. 
+
+### How to Set It Up for Intranet Access
+This is a rough guide outlining the process I followed, including key steps and challenges encountered. It's designed with minimal guidance but highlights areas where I got stuck. If additional help is needed, querying ChatGPT for specific issues is effective—especially as it gains context about your setup. Or perhaps below will be enough. 
+* Install Ubuntu on your SBC. For Orange Pi the Ubuntu image should be running XFCE as a Xwin GUI manager. Follow instruction for your SBC if it's not
+	* Below assumes you're installing Ubuntu Desktop version. You could use Server, but Desktop's a bit more user friendly, plus allows you to test ST with SBC installed browser 
+	* Lower power machines e.g. Zero 2W will come to a crawl trying to run a browser + ST (I had to SSH in and shutdown remotely setting one up). For those systems, you may want to skip ahead and kill the Desktop early, doing install from terminal window or SSH, or use Server version of Ubuntu from the beginning 
+* Get machine set up with monitor, keyboard, mouse. We'll use the windowed display to do initial setup, then turn it off later. 
+* Get SBC hooked up to the WiFI network. Use the windowed tools...
+* Run ```sudo orangepi-config``` or ```sudo raspberrypi-config``` now and enable SSH if you're using one of these machines
+* Update / upgrade the OS to get that out of the way now: ```sudo apt-get update```, ```sudo apt-get upgrade```
+	* Go get a coffee; it takes awhile... 30-60 minutes
+* Install Git on your machine: ```sudo apt-get install git```
+* Install SillyTavern on your machine ```git clone https://github.com/SillyTavern/SillyTavern -b release```
+* Ensure SillyTavern works and can be seen on the local browser. Run ```bash start.sh```, you may need to restart it a couple times as it installs libraries and sets up. 
+   * Note that it may be dog slow once the browser launches... browsers are resource intensive. No worries because we'll only use it for testing.
+   * I ran into whole issue here around Node.js not being up to date. As of writing, ST require v18 or better. ST errors on this aren't obv (at least weren't to me). Some basics to diagnose failures, as ST will attempt to install some of the below and can fail at it:
+		* Check Node.js version ```node -v```
+		* List all installed Node.js versions ```nvm list```
+		* If nvm is missing, install it, then have nvm install v18 of nodejs. ST should then install npm on startup.
+		* Install Node.js v18 ```nvm install 18```, ```nvm use 18```
+		* Uninstall Node.js v16 (for example) when they refuse to let go ```nvm uninstall 16```
+	* Might be better off uninstalling the whole thing and starting over from scratch
+	* Getting NodeJS, NVM, NPM working is critical and bounds in what hardware you can use. There are alt repos for non-standard hardware, but TLDR if it runs a modern version of Ubuntu you should be OK. 
+* Follow the ST guide to get ST to start talking on your network (https://docs.sillytavern.app/usage/remoteconnections/)
+* Edit ST config file, ```~/SillyTavern/config.yaml``` and set ```autorun: false``` to stop ST from opening up a browser on startup
+* Test access to the SBC using port 8000 on one of your computers
+* Get SSH set up on your daily driver (Windows: PuTTY, for example)
+* Hook into your SBC via SSH with your daily driver
+	* This turned into another whole thing. The TLDR is if its not working, uninstall SSH and reinstall it
+		* ```sudo apt-get remove --purge openssh-server```
+		* ```sudo apt-get install openssh-server```
+	* Default SSH is via port 22
+* So now ST will run in an open Xterm window. We want it to run in the background, and restart every time the machine powers up
+	* We will us ```pm2``` to do this
+		* ```npm install -g pm2```
+		* From ST directory: ```pm2 start start.sh --name SillyTavern```
+		* ```pm2 save``` to save this setup, ```pm2 startup```,  to keep it running after reboot (follow the instructions)
+* At this point: ST is running in background, we can access it via WiFi, and we can SSH into machine. So, we can (and should) shut off the Xwin GUI. Below is for XFCE, steps will be similar for other OS
+	* ```sudo systemctl set-default multi-user.target``` Start in command line
+	* ```sudo reboot``` Restart, you should get a simple CLI now
+	* To get Xwin GUI back: ```sudo systemctl set-default graphical.target``` (permanent) ```sudo systemctl start lightdm``` (one time)
+	* You can also now uninstall the Xwin GUI package to save space. I didn't bother with this step.
+* You can monitor ST in SSH via ```pm2 log```, which will allow you to see the entire context being sent via API
+* Unplug the keyboard, mouse, monitor from SBC, and put SBC in its new home
+* Silly Tavern defaults to port 8000, so you access it from: ```[your IP]:8000``` from any browser on your intranet. 
+* Everything should be running now; last bit are some security issues
+	* At bare minimum, change the default uname pwd: ```sudo passwd orangepi``` for example
+	* Rest of discussion on security is here, since it's a lengthy topic of its own: https://rentry.org/SillyTavernOnSBC#more-about-minimum-hardware-requirements
+			
+### Where to Place the SBC with ST
+Once the setup is complete, you can position the SBC anywhere with power and access to Wi-Fi or your intranet. Remote management is possible via SSH. Most convenient place for it may be hooked with ethernet cable and sitting next to your router. 
+
+### Remote Maintenance Items / Other Things for Later
+* Use ```git pull``` from the ST directory to update installation 
+* To monitor the context (useful if you're writing cards and can't figure out why the LLM is responding differently than expected)
+	- SSH into SBC
+	- ```pm2 log``` will show context ala the terminal window
+* Device falling off network: I found SBC would fall off the WiFi network after 24 hours or so. This was solved by doing a few things, together: 
+	- Add network reconnect script: See below for a chunk of code to have the SBC to monitor and re-start network if WiFi drops: https://rentry.org/SillyTavernOnSBC#code-network-monitor-and-reconnect 
+	- Ensure power settings aren't shutting it down: Check power settings; for Ubuntu, look at ```/etc/system/sleep.conf ``` and add (or uncomment) lines ```SuspendState=``` and ```HibernateState=``` to disable those states.
+	- Prevent WiFi connection losing its router reservation after 24 hours: Configure your router to set a consisten IP and make the reservation permanent, which prevents router from knocking your SBC off the network after ~24 hours or so
+		- Log in to the Router Admin Interface, look for LAN Settings, DHCP Server, or Address Reservation.
+		- Add your device, note that this will permanently assign an IP address
+		- Address Reservation is done in lieu of DHCP Client list addition / bindingm which on my router is a different thing
+	* Daily reboot: I found with above it was *still* falling off the network, and required daily reboot... so I automated that too. Daily reboot (in this case, 3AM system time): 
+		- Edit the cronjob ```crontab -e```
+		- Add ```0 3 * * * /sbin/shutdown -r now```
+* If you need to add new WiFi from command line, use nmcli
+		- ```nmcli connection show```, ```nmcli device wifi list``` to see what connections SBC has, and what exist around it
+		- ```nmcli device wifi connect "<SSID>" password "<password>"``` to add new connection
+* Watch the heat on the processors. If they are running hot, take a look at the CPU settings and change it to either Powersave or Ondemand power schema, while lowering the highest CPU clock setting. The OPi Zero 2W ran hot until I did this, moving max from 1.3 GHz to 1.0 GHz (69C to 56C). 
+	- Easiest is using ```sudo orangepi-config``` or ```raspberrypi-config``` and change it under system settings
+	- From command line, ```sudo bash -c 'echo 1008000 > /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq'``` will reduce max CPU clock to 1.0Ghz (for example). Or some such
+	- You could also add fans and fin coolers...
+* Updating Node to a newer version. I had to update from NodeJS 18 to 22 and it involves not just updating NodeJS/NVM but also all the PM2 jobs you set up. Probably because the ```pm2 startup``` changes reference to the NodeJS version used... perhaps try just doing that, first. 
+	- Check version: ```node -v``` ```npm -v```
+	- Install latest version: ```nvm install --lts```
+	- Set new version as default: ```nvm alias default lts/*```, ```nvm use default```
+	- Verify active version: ```node -v```
+	- Clean up old NodeJS versions: ```nvm ls```, ```nvm uninstall <version>```
+	- I ended up deleting all the PM2 jobs and reinstalling them: ```pm2 delete all``` then follow guide to set them back up. ```pm2 delete [id]``` can be used to delete the jobs one at a time. 
+	- Reapply port bindings for the web service described below: ```sudo setcap 'cap_net_bind_service=+ep' $(which node)```
+
+### How to set it up for Internet access
+Once the SBC is well configured within your intranet, you can set up internet access. Below describes setup with Tailscale, which is a quick and secure method to get your ST instance accessible from anywhere in the world via a web brower. 
+
+1. Install Tailscale on Ubuntu SBC
+    - SSH into your SBC, then run:
+    ```bash
+    curl -fsSL https://tailscale.com/install.sh | sh
+    sudo tailscale up
+    ```
+    - You'll get a URL like `https://login.tailscale.com/a/XXXX` — open this on any browser logged into your Tailscale account to authenticate.
+
+2. Enable Tailscale on Boot: ```sudo systemctl enable tailscaled```
+3. Install Tailscale on Your Phone or Tablet
+    - Download **Tailscale** from the App Store (iOS) or Google Play (Android).
+    - Log in with the same account used to authenticate your SBC.
+    - Your SBC will appear in the device list.
+4. Access SBC from Phone/Tablet
+    - Open a browser or SSH app on your phone.
+    - Use the SBC's **Tailscale IP** (e.g. `100.x.x.x`) or hostname (e.g. `sbc-name.tailnet.ts.net`) with the correct port.
+    - Example: ```http://100.126.203.126:8000```
+5. Allow Tailscale IPs in ST
+    - Silly Tavern maintains whitelists in both `config.yaml` and `whitelist.txt` (if the file exists), so add `100.0.0.0/8` to both `config.yaml` and `whitelist.txt`
+    - Restart Silly Tavern. If you followed the above, you can `pm2 stop (number)` and `pm2 start (number)` where *number* is the Silly Tavern process id
+6. You should now be able to access your Silly Tavern instance using `100.x.x.x:8000`, the IP address will be available from your Tailscale account
+7. If you have Tailscale MagicDNS set up, you can also use `http:sbc:8000` where `sbc` is the Tailscale machine name
+
+### **Optional Configurations (Not Implemented)**  
+- **TTS/STT*** At some point I want to try making the device inputs based on ambient audio, which would make the device truly independent.
+
+### Other Resources
+#### Links
+* My pointers guide on character card creation: https://rentry.org/NG_CharCard
+* My intro guide to lorebooks in Silly Tavern: https://rentry.org/SillyT_Lorebook
+* Entire collection of Botmaker guides: https://rentry.org/meta_botmaking_list
+* Detailed guide on Bot Building, lots of discussion on Formats and their history: https://rentry.org/MothsBotMakingStuff
+
+#### Code: Network Monitor and Reconnect
+Simple **network monitoring and reconnect script** that periodically checks the connection and attempts to reconnect if disconnected. 
+
+**1. Use a Shell Script to Monitor the Connection**
+
+Create a script that pings a reliable external server (like Google's DNS server `8.8.8.8`) and reconnects if there's no response.
+
+**Script:**
+```bash
+#!/bin/bash
+
+# Target for connectivity check
+TARGET="8.8.8.8"
+# Network interface (adjust as needed, e.g., wlan0 for Wi-Fi)
+INTERFACE="wlan0"
+
+# Check connection and attempt reconnect if disconnected
+while true; do
+    if ! ping -c 1 -W 1 $TARGET > /dev/null 2>&1; then
+        echo "$(date): Connection lost. Attempting to reconnect..."
+        sudo ifconfig $INTERFACE down
+        sleep 5
+        sudo ifconfig $INTERFACE up
+    else
+        echo "$(date): Connection OK."
+    fi
+    sleep 30 # Check every 30 seconds
+done
+```
+
+**2. Save and Run the Script**
+1. Save the script as `network-monitor.sh`.
+2. Make it executable:  ```chmod +x network-monitor.sh```
+3. Run it in the background:  ```nohup ./network-monitor.sh &```
+
+**3. Automate at Startup**
+To ensure the script runs on boot:
+1. Edit the crontab:  
+   ```crontab -e```
+2. Add the following line (replace /path/to/ with correct path info:  
+   ```@reboot /path/to/network-monitor.sh```
+
+#### Code: Miku ASCII at SSH signin
+The ASCII art and system information you see upon logging into your headless Ubuntu device is typically generated by a login banner. It can be changed by editing the MOTD (Message of the Day) script. For this machine, MOTD is in ```/etc/update-motd.d/```, specifically in this case, ```/etc/update-motd.d/10-orangepi-header```
+* Original was this: ```TERM=linux toilet -f standard -F metal $(echo $BOARD_NAME | sed 's/Orange Pi/OPi/')```
+* Change it to this, which will output a rainbow MIKU: ```TERM=linux toilet -f standard -W -F gay $(echo MIKU)```
+* You can add ASCII art in the same place
+		- Find it from places like here: http://aa.ja.utf8art.com/node/7592
+		- Generate from image files here: https://www.asciiart.eu/image-to-ascii
+* Below generates a 30 char wide cyan Miku based on the following image: 
+![Stencil Miku](https://raw.githubusercontent.com/NGRBot/rentryGuides/refs/heads/main/SillyTavernOnSBC/xkjw31.jpg)
+* To test changes: ```run-parts /etc/update-motd.d/```
+```
+# Define color codes
+BLUE='\033[0;36m'
+RESET='\033[0m' # Reset to default color
+
+# Print ASCII art with colors
+echo -e "${BLUE}            .:-:.@*+."
+echo -e "     .#+=*@@@@@@@@@@=@%"
+echo -e "     #@@@@@@@@*#@@@@=@@#=+."
+echo -e "   :@@@@@@@:@@# +*@@=  ==#."
+echo -e "   .+ -@@@@.:.=.. #%   ==@+"
+echo -e "  .#@@%- .@*%++==*--=+-+@@@#."
+echo -e " :@@@@@@--:..*-%#+-     -@@@@-"
+echo -e "#@@@@@@.    :+ *@-...    *@@@@"
+echo -e "@@@@@@:   .@@*#@@#@@@#   =@@@@"
+echo -e "=@@@@#     =-@%%@#:.    :@@@@@"
+echo -e ":@@@=:  +@@@-   :@@.    =@%@@-"
+echo -e "  -@@.  ::.     @@@.      .#."
+echo -e "${RESET}"
+```
+#### More about Security
+Security is it's own, lengthy topic, because you can do a lot, or nothing, so it gets its own space. At minimum on an SBC, change the default password for root. The rest just depends on your own risk tolerance. Note that below **does not include putting your SBC on the internet** which is a whole other set of concerns. The "attack" here would be from your own intranet, with someone getting access to your WiFi. 
+* Set up basic firewall, and open just the ports you'll need, using ufw. Do below in order...
+		- ```sudo apt install ufw```
+		- ```sudo ufw allow ssh```
+		- ```sudo ufw enable``` Ensure SSH is allowed first obv
+		- ```sudo ufw status``` Check all's working
+		- ```sudo ufw allow 80```  These 3 open up basic HTTP and port 8000 which ST uses
+		- ```sudo ufw allow 443```
+		- ```sudo ufw allow 8000```
+* You can change default SSH from port 22 to something else as well, for added security. This is basic obfuscation, preventing it from being discovered casually. Any number from 1024 and 49151 will work. I'm going to use ```1234``` in the example below. You should pick something else...
+	- Edit the SSH Configuration: ```sudo nano /etc/ssh/sshd_config```
+	- Find the line starting with Port 22 and change it to your desired port, e.g., Port 1234, and save the file
+	- Before restarting SSH, allow the new port through UFW: ```sudo ufw allow 1234/tcp```
+	- Optionally, you can remove the rule for port 22: ```sudo ufw delete allow 22/tcp```
+	- Reboot the SBC, and set up your SSH terminal to access the new port to make sure it's working. 
+	- ```sudo ufw status``` to check status of ssh and firewall
+* You can change the points that can access the SBC. Probably not an issue given the SBC isn't exposed to the internet, but it can also be done through the firewall. The first one sets up most home networks, the other two are for larger enterprise systems. 
+```
+sudo ufw allow from 192.168.0.0/16 to any port 2222 proto tcp
+sudo ufw allow from 10.0.0.0/8 to any port 2222 proto tcp
+sudo ufw allow from 172.16.0.0/12 to any port 2222 proto tcp
+```
+#### Adding an SSD1306 OLED display
+I got annoyed having to constantly SSH into the SBC to see what's going on, so I added a 1" OLED display to it. These are inexpensive on AliExpress (~UDS$1-2 each) and easily interface to SBC and microcontrollers. The pictured one is approximately 1" square, runs an SSD1306 serial display on a 4 wire I2C interface, and has 128x64 pixels, enough for 5 lines or so. 
+
+![SSD1306 Example](https://raw.githubusercontent.com/NGRBot/rentryGuides/refs/heads/main/SillyTavernOnSBC/o6vn63.jpg){25%:25%}
+
+The software below shows major items going on with the SBC, including whether ST is up, what WiFi it's connected to, how many devices are connected to it, CPU temp, CPU load, system clock, and IP it's broadcasting on. It flashes between information as this is too much for one screen. 
+* First run ```sudo orangepi-config``` (or raspberrypi-config). Navigate to System > Hardware and enable i2c0 and i2c1. Reboot
+	- If you don't have these config tools, you can enable it by editing the appropriate configuration file (e.g., /boot/armbianEnv.txt or /boot/orangepiEnv.txt) and adding ```overlays=i2c0 i2c1``` manually
+* Verify I2C is Enabled: ```ls /dev/i2c-*``` You should see /dev/i2c-1 or similar.
+* Wiring the SSD1306 Display
+	- VCC → 3.3V or 5V (depending on your display's specifications).
+	- GND → Ground.
+	- SDA → I2C SDA pin (e.g., GPIO pin 3 on Orange Pi).
+	- SCL → I2C SCL pin (e.g., GPIO pin 5 on Orange Pi).
+* Install i2c-tools: ```sudo apt install i2c-tools``` and scan for the SSD1306 display: 
+	- ```i2cdetect -l``` (list them all) ```i2cdetect -y 1``` (probe for given port)
+	- You should see the address 0x3C or 0x3D in the output.
+	- Don't be me and spend 2 hours trying to figure out why you don't have permission to hit up HDMI on port 6, and do the list first
+* Install Python and Libraries: ```sudo apt install python3 python3-pip```, ```sudo apt-get install python3.10-dev```, ```pip3 install smbus2 luma.oled psutil```
+* Create Python script, ```system_info_display.py``` (see code below)
+* Test script: ```python3 system_info_display.py```
+* Make it persistent: Edit crontab ```crontab -e``` and add line ```@reboot sleep 30 && python3 /path/to/system_info_display.py```
+```
+from luma.core.interface.serial import i2c
+from luma.oled.device import ssd1306
+from luma.core.render import canvas
+import time
+import subprocess
+import psutil
+from datetime import datetime, timedelta
+
+# Initialize I2C and SSD1306 device
+serial = i2c(port=2, address=0x3C)  # Use the correct I2C bus and address
+device = ssd1306(serial) # Ensure this is device you're using
+device.contrast(128)  # Set contrast 0-255
+
+def get_wifi_info():
+    """Get the WiFi SSID the Orange Pi is connected to."""
+    try:
+        result = subprocess.run(["iwgetid", "-r"], capture_output=True, text=True)
+        ssid = result.stdout.strip()
+        return f"WiFi: {ssid}" if ssid else "WiFi: Not Connected"
+    except Exception:
+        return "WiFi: Error"
+
+def get_connected_devices():
+    """Get the number of devices connected to the Orange Pi."""
+    try:
+        result = subprocess.run(["arp", "-n"], capture_output=True, text=True)
+        devices = [line.split()[0] for line in result.stdout.splitlines()[1:] if line]
+        return f"Devices: {len(devices)}"
+    except Exception:
+        return "Devices: Error"
+
+def get_system_time():
+    """Get the current system time in 12-hour format with AM/PM."""
+    return datetime.now().strftime("%I:%M:%S %p")
+
+def get_uptime():
+    """Get the system uptime in a human-readable format."""
+    try:
+        uptime_seconds = int(time.time() - psutil.boot_time())
+        uptime = timedelta(seconds=uptime_seconds)
+        days = uptime.days
+        hours, remainder = divmod(uptime.seconds, 3600)
+        minutes, _ = divmod(remainder, 60)
+        return f"Uptime: {days}d {hours}h {minutes}m"
+    except Exception:
+        return "Uptime: Error"
+
+def get_cpu_usage():
+    """Get the current CPU usage."""
+    return f"CPU: {psutil.cpu_percent()}%"
+
+def get_cpu_temperature():
+    """Get the CPU temperature in Celsius."""
+    try:
+        with open("/sys/class/thermal/thermal_zone0/temp", "r") as f:
+            temp = int(f.read().strip()) / 1000  # Convert millidegrees to degrees
+            return f"Temp: {temp:.1f}°C"
+    except Exception:
+        return "Temp: Error"
+
+def get_ip_address():
+    """Get the IP address of the Orange Pi."""
+    try:
+        result = subprocess.run(["hostname", "-I"], capture_output=True, text=True)
+        ip = result.stdout.strip().split()[0]  # Get the first IP address
+        return f"IP: {ip}" if ip else "IP: Not Found"
+    except Exception:
+        return "IP: Error"
+
+def get_web_server_status():
+    """Check if the PM2 web server job is running."""
+    try:
+        result = subprocess.run(["pm2", "list"], capture_output=True, text=True)
+        if "online" in result.stdout:
+            return "ST: Online"
+        else:
+            return "ST: Offline"
+    except Exception:
+        return "Web: Error"
+
+def display_set_1():
+    """Display system information on the OLED screen."""
+    wifi_info = get_wifi_info()
+    devices_info = get_connected_devices()
+    time_info = get_system_time()
+    cpu_info = get_cpu_usage()
+    web_info = get_web_server_status()
+
+    with canvas(device) as draw:
+        draw.text((0, 0), web_info, fill="white")
+        draw.text((1, 0), web_info, fill="white") # Bold type
+        draw.text((0, 12), wifi_info, fill="white")
+        draw.text((0, 24), devices_info, fill="white")
+        draw.text((0, 36), time_info, fill="white")
+        draw.text((0, 48), cpu_info, fill="white")
+
+def display_set_2():
+    """Display system information on the OLED screen."""
+    wifi_info = get_wifi_info()
+    uptime_info = get_uptime()
+    ip_info =  get_ip_address()
+    cpu_temp = get_cpu_temperature()
+    web_info = get_web_server_status()
+
+    with canvas(device) as draw:
+        draw.text((0, 0), web_info, fill="white")
+        draw.text((1, 0), web_info, fill="white") # Bold type
+        draw.text((0, 12), wifi_info, fill="white")
+        draw.text((0, 24), uptime_info, fill="white")
+        draw.text((0, 36), ip_info, fill="white")
+        draw.text((0, 48), cpu_temp, fill="white")
+
+try:
+    while True:
+        # Display Set 1
+        display_set_1()
+        time.sleep(10)  # Adjust sleep time
+
+        # Display Set 2
+        display_set_2()
+        time.sleep(10)  # Adjust sleep time
+
+except KeyboardInterrupt:
+    device.clear()  # Clear the display before exiting
+    print("Exiting script")
+```
+* Troubleshooting
+	- Ensure your user is in the i2c group: ```sudo usermod -aG i2c $(whoami)```
+	- Verify that your user is in the i2c group: ```groups orangepi```
+	- Verify wiring, and ensure I2C is enabled in the system configuration
+
+#### Setting Up Rotating Compressed Backups
+This guide will show you how to create a rotating 7-day backup system. These backups will be stored as compressed .tar.gz files on the same machine. This setup is ideal for situations where we're more worried about accidental file deletion by ST during an update. A "true" backup would be off-machine.
+* Create a directories and log file: ```mkdir -p ~/backup/daily```, ```touch ~/backup/backup.log```
+* Create backup script (below is for Orange Pi, with ST installed in user account): ```nano ~/backup/daily_backup.sh```
+```
+#!/bin/bash
+
+# Backup source and destination
+SRC="/home/orangepi/SillyTavern/data/default-user"
+DEST="/home/orangepi/backup/daily"
+
+# Get the day of the week (1-7, Monday=1)
+DAY=$(date +%u)
+
+# Backup filename
+BACKUP_FILE="$DEST/backup_$DAY.tar.gz"
+
+# Remove the existing backup for the day
+rm -f "$BACKUP_FILE"
+
+# Create a new compressed backup
+tar -czf "$BACKUP_FILE" "$SRC"
+
+# Log the backup
+echo "Backup completed: $BACKUP_FILE at $(date)" >> /home/orangepi/backup/backup.log
+```
+* Make executable, and add it to the cron jobs: ```chmod +x /backup/daily_backup.sh```, ```crontab -e```, add line ```0 2 * * * bash /home/orangepi/backup/daily_backup.sh``` to make the job fire off at 2AM machine time. 
+* This stores the files as compressed tar files. Uncompress with ```tar -xzf /backup/daily/backup_X.tar.gz -C /home/orangepi/SillyTavern/data/default-user/``` in case of complete loss of files (this will replace everything... consider expanding it elsewhere and reviewing materials instead at file level)
+
+#### Setting Up an Express-Based Status Server via Web
+
+I decided to add a simple web interface that would show device status, and allow me to reset the machine without the need to SSH in. The following outlines how to set up a web-based status dashboard using **Express.js** and **Avahi** for local network access via `orangepi.local`. Express.js leverages the node.js framework already installed for Silly Tavern. Below assumes node.js and npm is installed along with pm2, since it was part of the earlier steps to set up ST. 
+
+**1. Prepare the System**
+
+**Update and Install Required Packages**: ``sudo apt install -y avahi-daemon avahi-utils```
+
+**Enable Avahi for Local Network Discovery**
+```bash
+sudo systemctl enable avahi-daemon
+sudo systemctl start avahi-daemon
+```
+
+**2. Set Up the Express Server**
+
+**Create the Project Directory**: ```mkdir -p ~/status-server/public && cd ~/status-server```
+
+**Initialize a Node.js Project**: ```npm install express```
+
+**Create the Server File**: ```nano server.js```
+
+Paste the following code:
+```
+const express = require('express');
+const os = require('os');
+const { exec } = require('child_process');
+const fs = require('fs');
+
+const app = express();
+const PORT = 80;
+
+app.use(express.json());
+app.use(express.static('public'));
+
+function getCPUUsage() {
+    return new Promise((resolve) => {
+        exec("top -bn1 | grep 'Cpu(s)'", (err, stdout) => {
+            if (err) return resolve('Error');
+            const usage = stdout.match(/(\d+\.\d+)/);
+            resolve(usage ? usage[0] : 'N/A');
+        });
+    });
+}
+
+function getCPUTemp() {
+    try {
+        const temp = fs.readFileSync('/sys/class/thermal/thermal_zone0/temp', 'utf8');
+        return (parseInt(temp) / 1000).toFixed(1) + '°C';
+    } catch {
+        return 'N/A';
+    }
+}
+
+function getUptime() {
+    const uptimeSec = os.uptime();
+    const hours = Math.floor(uptimeSec / 3600);
+    const minutes = Math.floor((uptimeSec % 3600) / 60);
+    return `${hours}h ${minutes}m`;
+}
+
+function getIP() {
+    const interfaces = os.networkInterfaces();
+    for (const iface of Object.values(interfaces)) {
+        for (const config of iface) {
+            if (config.family === 'IPv4' && !config.internal) {
+                return config.address;
+            }
+        }
+    }
+    return 'N/A';
+}
+
+function getConnectedDevices() {
+    return new Promise((resolve) => {
+        exec("arp -a", (err, stdout) => {
+            if (err) return resolve([]);
+
+            const devices = stdout
+                .split('\n')
+                .filter(line => line.includes('(')) // Ensure it contains an IP
+                .map(line => {
+                    const match = line.match(/(\d+\.\d+\.\d+\.\d+)/); // Extract IP
+                    return match ? match[0] : null;
+                })
+                .filter(ip => ip && ip !== '192.168.1.1'); // Exclude _gateway
+
+            resolve(devices);
+        });
+    });
+}
+
+function getPM2Status() {
+    return new Promise((resolve) => {
+        exec("pm2 status --no-color", (err, stdout) => {
+            if (err) return resolve('Error');
+            resolve(stdout);
+        });
+    });
+}
+
+app.get('/status', async (req, res) => {
+    res.json({
+        uptime: getUptime(),
+        cpuTemp: getCPUTemp(),
+        cpuUsage: await getCPUUsage(),
+        ip: getIP(),
+        connectedDevices: await getConnectedDevices(),
+        pm2Status: await getPM2Status()
+    });
+});
+
+app.post('/reset', (req, res) => {
+    exec('reboot', (err) => {
+        if (err) return res.status(500).send('Failed to reboot');
+        res.send('Rebooting...');
+    });
+});
+
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+```
+
+**Allow Node.js to Bind to Port 80**: ```sudo setcap 'cap_net_bind_service=+ep' $(which node)```
+
+**3. Create the Web Interface**
+
+**Create the HTML File**: ```nano ~/status-server/public/index.html```
+
+Paste the following:
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Status</title>
+    <script>
+        async function fetchStatus() {
+            const response = await fetch('/status');
+            const data = await response.json();
+            document.getElementById('uptime').innerText = data.uptime;
+            document.getElementById('cpuTemp').innerText = data.cpuTemp;
+            document.getElementById('cpuUsage').innerText = data.cpuUsage + '%';
+            document.getElementById('ip').innerText = data.ip;
+            document.getElementById('devices').innerText = data.connectedDevices.join(', ');
+            document.getElementById('pm2Status').innerText = data.pm2Status;
+        }
+        function resetServer() {
+            fetch('/reset', { method: 'POST' }).then(() => alert('Rebooting...'));
+        }
+        window.onload = () => {
+            fetchStatus();
+            setInterval(fetchStatus, 5000);
+        };
+    </script>
+</head>
+<body>
+    <h1>Server Status</h1>
+    <p>Uptime: <span id="uptime"></span></p>
+    <p>CPU Temperature: <span id="cpuTemp"></span></p>
+    <p>CPU Usage: <span id="cpuUsage"></span></p>
+    <p>IP Address: <span id="ip"></span></p>
+    <p>Connected Devices: <span id="devices"></span></p>
+    <p>PM2 Status: <pre id="pm2Status"></pre></p>
+    <button onclick="resetServer()">Reboot Server</button>
+</body>
+</html>
+```
+
+**4. Start the Server on Boot**
+
+**Start and Save the Process**
+```bash
+pm2 start server.js --name status-server
+pm2 save
+pm2 startup
+```
+Run the displayed command to finalize startup settings.
+
+**5. Test and Access the Server**
+
+**Check if the Server is Running**: ```pm2 list```
+
+**6. (Optional) Enable External Access**
+If you've install ufm as a firewall you may need to open it: ```sudo ufw allow 80/tcp```
+
+**7. Access the Web Interface**
+From another device on the same network, open: ```http://orangepi.local``` or the URL of your headless machine. It should be working across port 80 now. 
+
+**8. Change the machine name and website name**
+To change the above to, say, ```http://miku.local``` run the following: ```sudo hostnamectl set-hostname miku```, then ```sudo nano /etc/hosts``` and look for something like ```127.0.1.1 orangepi``` and change it to  ```127.0.1.1 miku```
+
+#### Setup Mikupad Storywriter
+I set up Mikupad to run on this machines as well. It's a storywriter, which is a bit different than a roleplay engine like Silly Tavern, in that you start Mikupad writing a story, which you can then stop in midstream, redirect, and let it write more. 
+
+To install: ```git clone https://github.com/lmg-anon/mikupad.git```
+
+To start the server running in the background, use PM2 as elsewhere: 
+```
+cd mikupad/server/
+pm2 start start.sh --name MikuPad
+pm2 save
+pm2 startup
+```
+
+Mikupad defaults to port 3000, so you access it from: ```[your IP]:3000```
+
+#### More about minimum hardware requirements 
+This guide was written based on my experience standing up an Orange Pi 3B with 4GB RAM and a 64GB eMMC module running Ubuntu. These specs are overkill... and I'm all about min specs and optimization, so I spent time exploring what the minimum is, both from cost and technology standpoint. 
+* Raspberry Pi 3 with a 16GB SD card would work, as well as other RPi alternatives available via AliExpress or similar vendors. As long as there's a modern Linux OS available for the system you should be fine; the main hangup will be ensuring node.js will run on whatever OS you use. Raspberry Pi can be expensive for what they are. The Chinese clones are often less expensive and/or have better feature sets at cost parity. Since this guide runs through the whole process, rather than providing an iso to burn that just works, I'd encourage you to check out the alternatives, because they make the RPi look dated in comparison.
+	- RPI 3B: $50 as of writing. Empty SD card slot as "memory", 1 GB RAM, and a shared LAN with USB that gets you 10Mb/s throughput
+	- OrangePi 3B: $50 gets you 4GB RAM, a 16GB eMMC module, M.2 port for SSD, and gigabit LAN. And that empty SD card space.
+	- OrangePi Zero 2W comes in a variety of RAM configurations 1G+, and will successfully run and serve ST based on personal experience
+* Why 1GB RAM: My attempt to get it working on an RPi Zero W with 512K ran out of memory (aside from requiring unofficial repo for npm to get that working.) ST  requires "only" ~350MB to run on my machine, headless; it's the runtime compile that ST is doing that prevented it from starting.
+* Why 16GB storage: I've stood up SBC Ubuntu machines on 8GB. It was a hateful experience in package management. So 16GB is minimum IMHO. 
+* Why Ubuntu: It just works, most SBC have a version of it available, and node.js is being actively updated for it. If you know enough about Linux to have a strong opinion on another version you'd want to use, you probably don't need this guide.
+
+#### Downloading Videos and Transfer using yt-dlp and FTP
+Since the server's just sitting there, you might as well use it to download videos that you can dump onto your other machines. 
+SSH in, and from command line, run following (we want the most up to date, so not using Ubuntu repo, going direct to github): 
+```
+sudo apt install -y yt-dlp
+sudo curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp
+sudo chmod a+rx /usr/local/bin/yt-dlp
+```
+Verify install: ```yt-dlp --version```
+Download: ```yt-dlp "https://www.youtube.com/watch?v=VIDEO_ID"```
+Check available formats and download the one you want, *yt-dlp will auto download the highest quality available*:
+```
+yt-dlp -F "https://www.youtube.com/watch?v=VIDEO_ID"
+yt-dlp -f 22 "https://www.youtube.com/watch?v=VIDEO_ID"
+```
+Update your yt-dlp install: ```sudo yt-dlp -U```
+
+Run it in the background so you can do other things ```nohup yt-dlp <your-options> &```
+
+Now, set up an FTP server so your can move the files around: ```sudo apt install -y vsftpd```
+
+Edit the config file for **vsftpd** based on your needs: ```sudo nano /etc/vsftpd.conf```
+```
+anonymous_enable=YES # otherwise will log in with uname and pwd
+
+local_enable=YES # to allow access to Ubuntu machine
+write_enable=YES # enable write to Ubuntu machine
+
+pasv_enable=YES # enables passive mode for FTP
+pasv_min_port=40000
+pasv_max_port=50000
+```
+Now, update your Ubuntu firewall to accept access: 
+```
+sudo ufw allow 21/tcp
+sudo ufw allow 40000:50000/tcp
+```
+Check your work: ```sudo ufw status```
+In my case, trying to move files to an Android tablet, you'll need an FTP client. Try *CX File Explorer*
+
+#### MeTube WebUI for yt-dlp
+yt-dlp is command line, but MeTube is a yt-dlp frontend that runs using docker. It includes yt-dlp so you can skip the above if you go this route, or keep yt-dlp command line in case you need it. 
+1. Install docker: ```sudo apt install -y apt-transport-https ca-certificates curl software-properties-common```
+2. Add docker GPG key: ```curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg```
+3. Add docker repo: ```echo "deb [arch=arm64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null```
+4. Install docker (I found Docker install script was required on SBC):
+	* ```curl -fsSL https://get.docker.com -o get-docker.sh```
+	* ```sudo sh get-docker.sh```
+5. Check that docker works: ```sudo apt install -y docker-ce docker-ce-cli containerd.io```
+6. Let normal user run docker without superuser (optional, relog in after execution): ```sudo usermod -aG docker $USER``` 
+7. Install MeTube. Below installation limits some functions so that the SBC doesn't get overwhelmed. Set -v directory as needed. 
+```docker run -d --name metube -p 8081:8081 -v /home/orangepi/Downloads:/downloads -e MAX_CONCURRENT_DOWNLOADS=1 -e YTDLP_OPTIONS="--no-recode-video" --restart unless-stopped ghcr.io/alexta69/metube```
+8. Check if its running ```docker ps```
+9. Manage the container with: ```docker stop metube```, ```docker start metube```, ```docker rm -f metube``` (remove, obv).
+10. To update the installation, do below then re-run Step 7
+```
+docker stop metube
+docker rm metube
+docker pull ghcr.io/alexta69/metube:latest
+```
+
+#### Sharing Files via Samba
+
+This guide walks you through setting up your Ubuntu Single Board Computer (SBC) so that another computer can browse and access its files using a standard folder interface — **without needing SSH, terminal, or a remote desktop**. We’ll expose a folder over the network using Samba with secure username/password access and full read/write capability. The guide is a walkthrough for a Windows 11 main machine; other OS will be similar. Below assumes you're using the default `orangepi` uname; if not, change as needed. 
+
+1. Install Samba
+```bash
+sudo apt update
+sudo apt install samba -y
+```
+2. Create or Choose the Linux User. 
+	- If your Ubuntu username is already `orangepi`, you can skip this step. Otherwise:```sudo adduser sambauser```
+    - Give it a password when prompted.
+
+3. Set Samba Password for the User: ```sudo smbpasswd -a orangepi``` to set a Samba-specific password.
+4. Configure the Share: Edit the Samba configuration file:```bash sudo nano /etc/samba/smb.conf```
+
+	- At the bottom, add (change orangepi to your Samba uname, change path if needed):
+```ini
+[orangepi-home]
+   path = /home/orangepi
+   browseable = yes
+   read only = no
+   writable = yes
+   valid users = orangepi 
+   force user = orangepi
+   create mask = 0775
+   directory mask = 0775
+```
+	- Save and exit.
+
+5. Restart Samba: ```sudo systemctl restart smbd```
+6. Set Folder Permissions
+```bash
+sudo chown -R orangepi:orangepi /home/orangepi
+chmod -R 775 /home/orangepi
+```
+7. Allow Samba Through UFW (If Enabled): ```bash sudo ufw allow samba```
+8. Set up access, Windows 11
+	- Open File Explorer.
+	- Enter the SBC's IP address like this: ```\<IP_ADDRESS_OF_SBC>\orangepi-home```
+	- Login with:
+	   - Username: `orangepi`
+	   - Password: (Samba password you set earlier)
+	- You can also map the share as a network drive from “This PC”.
+
+#### Setting up qBittorrent-nox
+I set up the Ubuntu server to run qBittorrent-nox. qbittorrent-nox is a version of qBittorrent that only has a WebUI instead of a windowed desktop GUI, ideal for low-power headless servers like this. I run this under my local user account; you should assess if you're OK with this setup from a security perspective. 
+
+1. Install prerequisites
+```
+sudo apt update
+sudo apt install qbittorrent-nox pm2 -y 
+```
+
+2. Run qBittorrent-nox with PM2
+
+	* Start it once under your user: ```pm2 start qbittorrent-nox --name qbittorrent -- --webui-port=8080```
+	* Runs qBittorrent as your current user
+	* Uses your home directory for configs (~/.config/qBittorrent)
+	* Exposes the Web UI on port 8080
+
+3. Access the Web UI
+
+	* In your browser: http://<your-server-ip>:8080
+	* Default login: Uname: admin, Pwd: adminadmin. You should change the password immediately using the web interface. 
+
+4. Make qBittorrent auto-start on boot
+
+	* Run once: ```pm2 startup```
+	* Follow the command it prints (copy/paste it), then: ```pm2 save```
+	* Now it will automatically start after reboot.
+
+5. Basic firewall setup
+
+	* If you've set up UFW, expose the ports qBittorrent needs:
+```
+sudo ufw allow 8080/tcp
+sudo ufw allow 6881/tcp
+sudo ufw allow 6881/udp
+```
+
+#### Check Silly Tavern version on SSH Login with the MOTD
+I got tired of manually checking the ST version, so I added a script to the MOTD so it would be checked when I logged in. 
+Create script: ```sudo nano /etc/update-motd.d/99-git-update-check```
+Add following to it: 
+```
+#!/bin/bash
+
+REPO_PATH="/home/orangepi/SillyTavern"
+USER="orangepi"
+
+if [ -d "$REPO_PATH/.git" ]; then
+    # Run git fetch as the correct user
+    sudo -u $USER -H git -C "$REPO_PATH" fetch origin > /dev/null 2>&1
+    
+    # Get commit hashes
+    LOCAL=$(sudo -u $USER -H git -C "$REPO_PATH" rev-parse @ 2>/dev/null)
+    REMOTE=$(sudo -u $USER -H git -C "$REPO_PATH" rev-parse @{u} 2>/dev/null)
+    BASE=$(sudo -u $USER -H git -C "$REPO_PATH" merge-base @ @{u} 2>/dev/null)
+    
+    if [ "$LOCAL" = "$REMOTE" ]; then
+        echo "✅ Git repo '$REPO_PATH' is up to date."
+    elif [ "$LOCAL" = "$BASE" ]; then
+        echo "⚠️  Git repo '$REPO_PATH' has updates available. Run 'git pull' to update."
+    elif [ "$REMOTE" = "$BASE" ]; then
+        echo "🔀 Git repo '$REPO_PATH' has local changes not pushed."
+    else
+        echo "⚡ Git repo '$REPO_PATH' has diverged from remote."
+    fi
+else
+    echo "❌ Git repo not found at '$REPO_PATH'"
+fi
+```
+Make it executable, and run it to test it. 
+```
+sudo chmod +x /etc/update-motd.d/99-git-update-check
+run-parts /etc/update-motd.d/
+```

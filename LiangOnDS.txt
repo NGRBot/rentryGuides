@@ -1,0 +1,397 @@
+### Full Edited Transcript of Liang Wenfeng's 4-Hour Internal Talk
+*Source: Dayu (@BTCdayu) · July 23*
+https://x.com/BTCdayu/status/2126925860100018358
+
+*Editorial Note: This transcript preserves Liang Wenfeng's original wording and sentence structure as faithfully as possible, with only three types of edits:*
+* Removed filler words, verbal tics, and logistical interruptions (e.g., breaks, connection drops);
+* Corrected obvious transcription errors circulating in online versions;
+* Added section headings for readability.
+
+### Table of Contents
+[TOC4]
+
+##### Speech
+
+###### I. Original Intent and Vision: A Group of Ordinary People Acting Out of Goodwill
+
+When my colleagues and I first started this company, we didn't set out thinking about how much money we'd eventually make, tapping the capital markets, going public, or anything like that. That was never our original intent. None of the first few dozen people here thought that way—if anyone had, they wouldn't have joined.
+
+Broadly speaking, we started this out of immense goodwill toward the world. We felt this would be useful to humanity—something beyond money. Of course, later on, once it became clear how massive the financial stakes were, other temptations emerged, which is another matter. But our starting point, our vision, and the vision we have maintained to this day have never been driven by profit maximization. I think that point is crucial.
+
+About twenty years ago, the person I admired most in management was Jack Welch, the former CEO of GE. Looking back now, most of what he said probably doesn't hold up anymore, but he got the single most important thing right: the most vital thing in a company is its vision.
+
+Running a large company doesn't rely on rules and regulations; it relies on vision. And what is vision? It's not a slogan hanging on the wall. Vision is what you do, not what you say—it's how you actually operate. I've forgotten Jack Welch's exact words, but that was roughly the idea.
+
+How do we manage so many people and organize ourselves? Truthfully, we have no formal organization—we are vision-driven, organized around a shared vision. That has pros and cons, and in the future we'll find ways to build on the strengths and mitigate the weaknesses, but this is what defines us. We don't operate by saying, "Here is the KPI I need to hit." There are no performance reviews—only vision.
+
+That vision isn't even written down anywhere. It lives in how we work and in our attitude toward the world. Everyone in the company probably interprets it a little differently, and each person's individual vision has its own nuances, but in the broad direction we are aligned: approaching the world with deep goodwill and wanting to build something meaningful. That is how we organize ourselves.
+
+I'll speak first, and then open the floor to questions. Everything I cover next ties back to this vision. It's genuine—not something we made up. We truly think and act this way; otherwise, there's no way to explain many of the choices we make.
+
+###### II. Why We Insist on Open Source
+
+Why are we so committed to open source? Because the vision itself demands it. Without this vision, you couldn't rally people together. Take Zhipu AI, for example—they also open-source models, yet their approach feels different from ours. With Zhipu, open-sourcing feels somewhat forced, as if it wasn't their original intent. For us, it is our original intent.
+
+On open source, our thinking was crystal clear from day one. First, because of our vision; second, because we believe open source is actually advantageous for making AI succeed commercially.
+
+That sounds contradictory and counterintuitive, since historically open source and commercialization have clashed. But AI is different from anything before it. Historically, a software company might address a market worth a few billion dollars a year; once you open-sourced the product, that market evaporated, leaving maybe tens or hundreds of millions. AI, however, is vast enough that it could eventually account for 10% of global GDP—an astronomical figure. You cannot monopolize something of that scale. You have to share it with others; otherwise, you simply won't survive.
+
+This is fundamentally different from open-sourcing traditional software, where the market wasn't that big to begin with. AI is simply too massive. Any attempt to monopolize its gains will inevitably be swept aside by history. That's an objective law—a view of history. Not open-sourcing doesn't mean you get to corner the market; even in theory, that defies reality. You will run into immense pushback, and other forces will find ways to stop you.
+
+Under these circumstances, traditional business orthodoxy doesn't necessarily apply. You need a mechanism that deliberately caps how much value you capture yourself—only then do you have a shot at succeeding. It takes restraint. I believe restraint is essential.
+
+If we want AI to succeed in our hands, restraint comes first. You can't sit around thinking, "What percentage of human GDP or China's GDP belongs to me?" The more you think like that, the less likely you are to pull it off. From the very beginning, we believed that the more restraint you exercise, the better your odds of succeeding. That is a commercial calculation—at a macro level, of course.
+
+To me, this feels intuitive—at least it matches my intuition, and it's what I genuinely believe. We didn't have many other advantages: no special magic, no deeper pockets than anyone else, nor a roster of people inherently superior to other companies'. Think back to when we founded this company two years ago: we didn't have much money, many GPUs, name recognition, or recruiting pull. We were just a group of very ordinary people.
+
+Truly, just ordinary people. If I had to pick a narrative I like, it would be ordinary people accomplishing extraordinary things, not a band of geniuses accomplishing extraordinary things. That is closely tied to our restraint, and it flows directly from our vision.
+
+###### III. Restraint: API Pricing and the "10-Month Payback"
+Do open source and commercialization conflict? In AI, if you don't practice restraint, you won't get off the ground at all.
+
+Open source is one part of our restraint, which shows up in many other areas too. Broadly speaking, we don't even need to overthink open source or restraint as separate tactics—the more restrained you are, the easier it becomes to succeed. At least so far, reality has borne that out. Otherwise, there's no explaining how we got here: we had no special weapons, started from a very low base with scant resources, and our team was essentially a random group of ordinary people. I'm just a regular college graduate myself, and not even from the absolute top-tier university.
+
+Restraint is baked into our vision. AI is too big, and the stakes are too vast. As long as we succeed while staying restrained, the eventual rewards will still be enormous. Even a tiny sliver of this pie is huge—more than enough—so there's zero need right now to obsess over which slice to grab or how to grab it.
+
+That's why we've said before that we only seek a reasonable profit, guided by our own intent rather than profit maximization. Our logic for API pricing is simple: a "reasonable profit" means buying a batch of hardware on the market and recouping the cost in ten months. Given today's risks and upfront investments, even though we depreciate servers over three to five years for accounting purposes, commercially we feel a ten-month hardware payback is plenty. That's the pricing logic behind V3.2 Flash and our other APIs: a ten-month payback on hardware.
+
+That's our benchmark. Clearly, it's not profit-maximizing—if we wanted to maximize profits, we'd price much higher. Within this price band, user demand is inelastic: if we raised prices by 50% or doubled them, token volume wouldn't change much, meaning doubling our prices would nearly double our total revenue.
+
+Let me tell you a story. With our DDCP model, we initially worried demand would overwhelm us, so we set the price relatively high. The team wasn't too happy about it. Later, I cut the price to a quarter of what it was, and everyone was thrilled.
+
+That reflects who we really are and goes back to our vision: making something useful to people rather than squeezing out maximum dollars—earning a fair return while keeping it affordable for everyone. When we slashed prices, our internal company chat erupted in cheers. Everyone was genuinely happy, because that was the whole point of pouring so much care and effort into building the model: making it dirt cheap, remarkably capable, and widely accessible. That is what drives us, and it's the consensus holding this company together.
+
+That's probably quite unusual. For our competitors, price cuts are bad news—nobody cheers when cutting prices in half chops your revenue and ARR in half. That's where we differ.
+
+We feel ten months is enough. Internally, a ten-month payback leaves me very satisfied commercially; externally, users welcome the price. It's a win-win for the company, society, and everyone involved.
+
+Someone just commented on screen that a ten-month payback still sounds like a hefty profit. True, there is still plenty of room to cut prices further as we continue optimizing our models. Still, hitting a ten-month payback at our current price is something we can pull off that others can't. Players like Alibaba or Tencent don't have our level of optimization—their underlying costs are likely several times higher than ours. A massive amount of engineering optimization goes into this.
+
+Why don't we cut prices even further right now? Because demand is inelastic at this level: cutting further wouldn't unlock much new demand. Everyone can already afford it; nobody is holding back because it's too expensive. Lowering prices further wouldn't bring the company more revenue, nor would it add much societal value or happiness since people are already satisfied with what they pay.
+
+Pricing for us is never about maximizing top-line revenue or bottom-line profit. Short-term, higher prices mean higher revenue; long-term, it's hard to say. To me, restraint is a strategy—sometimes giving up something today buys you far more tomorrow. Open source works the same way: think of it as leaving value on the table for others.
+
+First, sharing value makes our own people proud, fulfilled, and cohesive. Second, it benefits society, peers, and everyday users. Over the long run, I believe this restraint meaningfully increases our odds of achieving AGI.
+
+I have zero doubt that AGI will carry immense commercial value. Given that, my priority isn't grabbing a bigger slice of the pie today—it's maximizing the probability that we actually build it.
+
+###### IV. Other Forms of Restraint: Not Chasing Users, Not Picking Up Every Sesame Seed
+Our restraint shows up in plenty of other ways. During Lunar New Year last year, user traffic exploded overnight, yet we made no push to lock those users in, monetize them, or scramble for commercial turf. We worked hard to serve users well, without ever harboring ambitions of becoming "the next super-app," squaring off against rivals, or turning into the next ByteDance or Tencent. That never crossed our minds.
+
+We could have gone down that path, and commercially it's a viable playbook—burning big money last year to fight ByteDance for consumer traffic. Instead, we chose restraint: we won't fight you over sesame seeds on the ground when watermelons lie ahead.
+
+Even if some of those sesame seeds look big, they pale next to what's coming in AI. Looking back, holding off on an aggressive consumer push last year was probably the right call. Suppose we'd raised a mountain of cash and scaled consumer traffic to the moon last year—what would it really have gotten us? Nothing essential. The AGI opportunity ahead is—and always will be—monumental.
+
+I don't even need to map out our exact market position or business model for when AGI arrives. When an opportunity is that vast, you'll figure out a way. If sesame seeds are lying right within arm's reach, sure, we'll casually scoop a few up—we just won't stop walking or treat them as our main mission.
+
+Last year's consumer DAU was minor in the grand scheme of things. Still, we picked it up effortlessly and maintained user access at low cost. Right now those users are a pure cost center and we don't know what use they'll serve, yet they might come in handy down the road. Since they came organically, we kept them.
+
+Looking at this year, our API and AI ARR also has clear upside: if demand keeps expanding and we secure more GPUs, hitting several hundred million dollars in ARR is very realistic. If AI revenue reaches $1 billion, our company turns cash-flow positive—covering all R&D and operating expenses. That's entirely doable, and we'll execute well on it, yet it's still not our number-one priority or what we truly care about today. Neither last year's consumer boom nor this year's enterprise business is the real prize. Most people here don't view either as remotely on par with AGI.
+
+###### V. More on Open Source: At a 6x Return, There Is No Conflict
+Let me say a bit more on open source, since so many questions revolve around it. First, we will keep open-sourcing, likely including our strongest models. I simply don't see the upside of staying closed—ByteDance keeps its models closed-source, and what good has it done them? I don't see it.
+
+Even when you open-source a model and lay everything out in public, the bar to actually run it remains sky-high. Just getting it up and running is hard; running it at rock-bottom cost is harder still. Open-sourcing our weights doesn't mean someone else can effortlessly match our deployment costs—there is an enormous amount of engineering required. Even when people understand the principles on paper, few companies have both the will and the organizational capability to pull people together and pull that off. Physical constraints and management friction get in the way.
+
+That's actually a startup's sweet spot. Too small, and you lack the muscle; too big, and you can't coordinate effectively. Right now, our company size sits right in that sweet spot.
+
+On pricing, sticking to a ten-month hardware payback already renders third-party independent deployments unprofitable—third parties flat-out cannot match our cost structure. So open source doesn't dent our revenue at all. Of course, if we tried to charge for a 100x return, open source would—(brief video dropout on site)
+
+Open source has zero negative impact on our business model, provided we cap ourselves at roughly a 6x return—which is about what a ten-month payback translates to over a server's lifecycle. At 6x, open source hurts nothing. Try to extract a 100x return, though, and third parties will deploy the open weights themselves at, say, 20x cost and undercut you.
+
+Is this model sustainable long-term? Under our vision, yes, completely—and we intend to stick with it. Restraint serves our long-term interests, opens up more technical avenues, boosts our odds of reaching AGI, and lets us work at an unhurried pace.
+
+Think about it: we barely even work overtime, because it really isn't that agonizing. Other companies make it agonizing because they want too many things at once. From the outside, it looks like we picked "hard mode"—doing frontier research, tackling the toughest problems. In reality, because we let go of so much else, we stay focused, nimble, and surprisingly relaxed.
+
+So my verdict is that open source and paid commercial services don't conflict at a 6x return. Six times might sound steep, yet given how efficient AI is right now, that's a fair return. Over time it may compress to 4x or 3x before hitting a floor, and even then API margins will remain healthy. Selling APIs isn't wildly exciting to me anyway, though it proves there's no inherent conflict.
+
+Nor do I worry one bit about others deploying our models to compete with us. On the contrary, we want them to succeed and actively help the open-source community get our models running. The market is plenty big. My only worry is them botching intricate deployment details, ending up with degraded performance or bloated costs.
+
+Last year, when enterprise discussions picked up, people constantly asked whether open-sourcing would cannibalize our consumer app—after all, we have no traffic moat, so couldn't Tencent deploy our open-source model, funnel all consumer traffic into their ecosystem, and siphon away our users? In practice, that didn't happen, for a host of reasons.
+
+People also ask whether the models we open-source are identical to the ones we serve internally. Yes, identical. We never open-source a watered-down version while keeping a stronger one behind closed doors. Throughout all of last year, our consumer service ran on our open-source models, and we saw zero conflict.
+
+###### VI. Our Goal Is AGI: The Technical Roadmap
+Now for our long-term vision: AGI. Everyone defines AGI differently, which doesn't stop us from making it our North Star.
+
+Technically, the roadmap toward AGI is fairly clear. Give today's generation of AI a crisply defined problem with complete context and instructions, and it already outperforms humans. The catch is providing complete context and instructions—which in practice is nearly impossible. In a meeting like today's, everyone brings decades of rich, unspoken context that AI lacks. Right now, AI beats humans only inside bounded contexts.
+
+What's missing before AI can replace human workers? Continual learning. Hire a human employee, let them spend two months soaking up the company environment and workflows, and they're off to the races. Say, "Go grab Xiao Wang," and they know exactly who Xiao Wang is. Tell an AI "Go grab Xiao Wang" without those two months of absorbed context, and you have to spell out who Xiao Wang is, his title, where he sits, how to reach him, and what to watch out for. Supplying total context every single time simply isn't realistic.
+
+If AI acquires continual learning—able to onboard at a company for two months just like a new hire—it could replace workers everywhere. What separates us from that next leap is learning to learn.
+
+Think of AI progress as climbing a staircase. Last year's step was Chain-of-Thought (CoT): letting models reason step-by-step unlocked a noticeably higher tier of intelligence. This year's step is Agents: wrapping reasoning in agentic workflows widens the scope of tasks and raises the capability ceiling again.
+
+Why a staircase? Because each step builds directly on the one beneath it. Agents rely on CoT, and CoT relies on base language models. Not a single step is wasted.
+
+Yet the Agent step will eventually top out too. Even after Agents solve every task within their reach, they still won't replace your employees—just as CoT surpassed top human Olympians in math and competitive coding yet stopped short of AGI.
+
+Beyond Agents, the bottleneck staring right at us is continual learning: enabling models to learn continuously over extended periods like humans do, rather than relying solely on heavy offline training runs. Solving task execution and solving continual learning are deeply intertwined. It's a clear, visible hurdle ahead—one that will take time, though there is definitely a way over it.
+
+Once continual learning is cracked, we approach a "singularity": a model capable of doing everything a human researcher can do—iterating on itself, conducting research, and building stronger successor models.
+
+In truth, even that "singularity" won't be an abrupt flashpoint; it will unfold as an extended, continuous progression. Forecasters long ago popularized the word "singularity," so we use it out of habit, even though it's gradual. Only after that self-iteration phase, in my view, comes Embodied AI—stepping into the physical world to do household chores or care for the elderly.
+
+So our projected sequence is:
+
+Continual learning ("learning to learn")
+Self-iterating intelligence ("the singularity")
+Embodied AI
+Opinions vary, and there's no absolute right or wrong, yet we view this sequence as the most effortless path—each step demands minimal extra scaffolding, meaning we still don't have to work overtime. Flip the order—trying to brute-force Embodied AI first—and it becomes grueling, exhausting labor. Take our sequence instead, and earlier breakthroughs help build later ones: post-singularity, humans won't even need to engineer Embodied AI ourselves; the models will design it.
+
+That is our long-term goal—what we mean by AGI.
+
+###### VII. Competing from a Higher Plane: Consumer and Enterprise Businesses Are Just Byproducts of AGI
+Back to present-day reality. Last year, everyone scrambled to build chatbots and grab consumer traffic; this year, everyone is scrambling for enterprise (To-B) revenue just to stay at the table.
+
+Internally, we don't view either as central. What genuinely occupies our minds is the AGI roadmap and the next technical breakthrough.
+
+Here's a funny paradox: the things you grasp at most desperately often slip through your fingers, whereas what you treat lightly comes surprisingly easily. By keeping our sights fixed on AGI, spinning off consumer apps or enterprise APIs takes barely any extra effort.
+
+Operating from higher technical ground gives you a structural, "dimensional" advantage when tackling downstream products. Last year on the consumer side, we barely lifted a finger—at one point we hardly even wanted to maintain the consumer traffic—yet users couldn't be driven away even if we tried. This year, our enterprise revenue growth looks quite encouraging—likely comparing very favorably against peers—even though we treat it casually as a side effect.
+
+Building toward AGI requires passing through these technical milestones anyway. Exposing those capabilities via an API requires just a handful of engineers—no customer support team, no sales force, nothing—and users show up on their own.
+
+Both our consumer and enterprise businesses are intermediate byproducts along the road to AGI. Other companies train models in order to serve consumer or enterprise markets; we pursue AGI for its own sake and commercialize whatever naturally spins out along the way.
+
+That higher ambition acts as a magnet for top talent and binds the organization together far tighter than a pure product mandate ever could. A pure commercial company aiming to Delight Consumer Users will enjoy advantages in product polish, customer service, and distribution—not in core model technology. And right now, model capability is what matters most.
+
+When we went viral over Lunar New Year last year, none of it was in our script. Yet watching everyone else fight tooth and nail for consumer traffic—only for users to flock to a team that wasn't even competing for them—validated something important: an AGI-driven organization holds a distinct edge in how talent rallies, collaborates, and stays motivated. Smart people thrown into a room don't automatically collaborate with passion; a grand vision is what fuses them together.
+
+###### VIII. Our Single Greatest Core Interest: Team Stability
+If we practice restraint everywhere else, what is our non-negotiable core interest? Just one thing: team stability. You could call it our only core interest.
+
+As long as our team stays intact, we will build AGI. It's really that simple. Setbacks might delay us by six months or a year, never stop us—provided people don't leave. Money and resources are easy enough to secure. Keeping our people together is the one line we cannot afford to lose.
+
+It's also our single biggest risk—though our recent funding round has substantially eased that pressure, since team members received sizable option grants.
+
+Historically, our turnover has always been much lower than industry peers'. As long as our core veterans stay anchored, newer colleagues rarely leave even if their cash or equity packages are smaller, because people aren't here purely for a paycheck—they want to be in a place capable of actually achieving AGI.
+
+Everything else we willingly let go of. We have zero desire to turn big tech platforms or startups into enemies; we'd much rather empower them. Under open source, we happily help anyone—even direct competitors like Alibaba, Zhipu AI, or Moonshot AI—reproduce our results. If you can't reproduce something, ask us and we'll walk you through how to do it. That's what open source means. We lose nothing by doing so, and with partners we go even further.
+
+Externally, our boundary is clear: we stick strictly to the main trunk of AGI—language models, CoT, Agents, continual learning. AI is vast, and plenty of lucrative areas sit off that main trunk. Take 3D or video generation: great businesses commercially, yet largely unrelated to raising the ceiling of core intelligence. When Sora came out, big tech and startups alike stampeded into video generation, as if you weren't a real AI company without it—only for smaller players to quietly axe those projects later. World models, too, are ill-defined right now and aren't central to raising intelligence ceilings at this stage. If others build them, we're happy to lend a hand, with zero conflict of interest.
+
+Has goodwill, open-sourcing, or helping peers ever cost us commercially? Not a dime. Our consumer base remains solid, and enterprise growth looks bright. Counterintuitive as it sounds, generosity hasn't hurt our commercial standing—if anything, it's helped. Ask the reverse: had we hoarded everything selfishly, would we have ended up with more? No.
+
+Let me clarify what I mean by saying "world models don't raise the ceiling of AI intelligence right now." That's our judgment for this current stage. Right now, mastering core AI training and then cracking continual learning—followed by getting models to formulate their own questions—doesn't depend on world models or even multimodality. Leaving out multimodality narrows the set of tasks a model can perform today, without invalidating the core learning algorithms. Multimodality will still get built eventually; video generation and world models simply aren't prerequisites on our path to higher intelligence.
+
+###### IX. Compute: Our Only Gap with the U.S. Is Resources
+Internally, our paramount concern is talent stability. Externally, what separates us from the United States? One thing alone: resources.
+
+We simply don't have as many GPUs. Right now we sit at roughly 20,000 H-series equivalent GPUs—most of which arrived only in the past month or two, with more shipments en route. Last year our compute base was small; this year we're expanding aggressively, buying predominantly NVIDIA hardware.
+
+How many GPUs do we want? As many as we can possibly afford at reasonable prices. With this latest financing, our spending pace isn't bound by a rigid budget calendar—if prices make sense, we'll buy every card available. Burning through the entire war chest within six months would make me ecstatic!
+
+In practice, deploying that much cash quickly is tough: supply is tight, prices are steep, and we still refuse to pay absurd markups. Yet turning cash into NVIDIA GPUs beats leaving it in the bank earning 2% interest when GPUs pay for themselves in ten months and immediately generate cash flow via services. Honestly, if our procurement team manages to spend 20 billion RMB this year, that'll be a phenomenal performance—even paying modest premiums, getting enough supply is hard.
+
+Between China and the U.S., there is virtually no gap in raw human talent—it's the exact same pool of Chinese researchers. Roughly half of the sharpest minds went abroad and nearly half stayed home; distribution is pretty random, and China's domestic talent pipeline replenishes massively every year.
+
+Where a talent gap does show up, it's downstream of compute: fewer GPUs mean fewer experimental runs per researcher, slowing down hands-on growth.
+
+At the absolute frontier scale today, we flat-out cannot afford to train—or serve—the largest U.S. models. Even blowing 50 billion RMB wouldn't make serving them viable. Frontier U.S. models activate roughly 800B parameters, whereas top domestic models sit in the tens of billions of active parameters—an order-of-magnitude gap. Matching an 800B-active run would take roughly 50,000 NVIDIA GB300s or 200,000 Huawei 950s—just for the final training run, before counting all the preliminary research experiments!
+
+Even with all the compute arriving over the coming months, our resources only suffice to run thorough experiments at the tens-of-billions active scale, where plenty of open questions remain anyway. Look at $100M pay packages in Silicon Valley—eye-popping as they sound, talent compensation is still a rounding error next to compute capex. Both GPU supply constraints and smaller capital outlays put us at a structural disadvantage with no quick fix.
+
+So we won't pretend to go head-to-head at 800B today. We'll nail the tens-of-billions active regime we can afford to research thoroughly and serve economically, then step up to 150B–250B active parameters as more compute comes online. You could brute-force a giant training run today, sure—you just couldn't afford the preliminary experiments needed to get it right.
+
+###### X. Endgame Differentiation: Cost, Timing, and User Experience
+When foundation model competition reaches its endgame, what will separate players? Honestly, probably not much—just three things: cost, timing, and user experience.
+
+Cost (First and foremost): Delivering identical quality at a structural cost floor competitors struggle to match—think BYD in batteries. That is a genuine moat.
+Timing (Second): Shipping a breakthrough six months earlier versus six months later changes the game.
+User Experience (Third): Product stickiness and workflow habits create some defensibility, though less fundamental than cost and speed.
+
+###### XI. Commercialization: Always Doing It, Never Making It the Goal
+How should we think about expanding product lines and long-term monetization? Right now—just as over the past three years, and for the foreseeable future—raising the floor and ceiling of core intelligence delivers far higher leverage than fleshing out product matrices.
+
+Think back six months: what would a conventional monetization brainstorm have told us to build? Ads, e-commerce integrations, local services tie-ins. All of it would have been obsolete almost immediately because the underlying tech moves too fast, giving application wrappers tiny shelf lives. Spending cycles plotting intricate product roadmaps right now is a waste of time.
+
+We conduct frontier AGI research and commercialize organically along the way—which is why we already have consumer users and enterprise revenue—while keeping a full pivot to commercialization far off on the horizon. Let society and ecosystem partners build the应用 layer and share the upside; we have neither the headcount nor the desire to swallow the whole value chain.
+
+For our recent financing, we handpicked investors whose interests align cleanly with ours—partners with zero hostility who genuinely want to see us succeed (since, frankly, what we do has disrupted plenty of incumbents' interests).
+
+How do we make major strategic and technical decisions internally? Through consensus. I don't issue top-down decrees alone; my authority and influence rest on building consensus. I might nudge or suggest a direction, yet unless a genuine consensus forms around an idea, it won't stick—and I won't force it through. And right now, virtually 100% of my energy is focused on DeepSeek.
+
+###### XII. Model Gaps and the Global Division of Labor
+Comparing models only makes sense at equal cost—just like comparing cars within the same price bracket. Gaps between strong and weak models rarely stem from one magic trick; they reflect holistic execution across the stack.
+
+Is Anthropic's current lead over OpenAI permanent? Definitely not—it's cyclical. OpenAI and Google will very likely trade the lead upward over time. Even today in coding agents, Anthropic isn't crushing OpenAI; roughly half our own team actually prefers OpenAI. Anthropic enjoyed a first-mover advantage there, which will erode before long. All three labs are formidable, though Anthropic stands out as the most capital-efficient—burning the least cash for what it achieves.
+
+In the future global AI division of labor, China will very likely play the role it plays elsewhere: the world's largest, lowest-cost producer. Between manufacturing scale, chip fabrication potential, and sheer electricity generation capacity, Chinese AI services will likely carry systematically lower prices than U.S. counterparts while delivering comparable everyday utility.
+
+Whenever I weigh what to work on, I ask one question: What yields the highest return right now? If building apps yielded the highest return today, I'd build apps. Clearly, pushing toward AGI yields far more.
+
+###### XIII. Domestic Chips and TileLang: NVIDIA's Moat Is Crumbling
+Domestic AI chips now stand before a historic window of opportunity. Historically, domestic accelerators hit a brick wall on software ecosystems—you bought the cards and couldn't get workloads running smoothly because NVIDIA's CUDA moat was formidable.
+
+Now, CUDA's moat is rapidly eroding for three reasons:
+
+AI writes code: Rebuilding an entire operator and software ecosystem from scratch used to be daunting; with AI coding assistants, replicating a CUDA-caliber software stack is dramatically faster.
+High-level kernel languages like TileLang: Internally we developed TileLang, a high-level programming language for writing GPU kernels. Combined with AI, rewriting NVIDIA's operator ecosystem in TileLang faces no fundamental technical roadblocks.
+Decoupling AI compute from gaming heritage: CUDA evolved out of graphics cards, carrying legacy architectural baggage made sensible when AI was tiny compared to gaming. Now AI data-center silicon dwarfs gaming GPUs, so next-generation accelerators—whether from Huawei or NVIDIA itself—are purpose-built ASICs/accelerators unbound by legacy graphics constraints, Designing chip architecture and modern compiler stacks together drastically shrinks legacy CUDA's lock-in.
+Within the next twelve months, I believe facts on the ground will overturn the old consensus that "domestic chips have unusable software ecosystems." Hardware capability and software ecosystems won't be the bottleneck—wafer and packaging capacity will. Had NVIDIA GPUs remained freely available, domestic substitution would have been agonizingly slow; export controls forced everyone's hand, removing every hesitation to make domestic stacks work.
+
+We work closely with Huawei, embedding deeply into their ecosystem primarily through compiler work around TileLang. Here's a concrete way to picture it: when we trained V3, we ran on NVIDIA GPUs without relying on NVIDIA's software stack—we built our own compiler layer in TileLang and ran almost everything atop TileLang. Porting that exact workflow onto Huawei silicon closes the loop.
+
+In a sense, NVIDIA is digging its own grave here. Huawei's Ascend 950 Supernode can already serve as a full drop-in replacement for NVIDIA's GB200/GB300 across every workload, matching latency and capability. Yes, it'll cost more—maybe 50%, 100%, even 200% more—and honestly, even at 2x the price, that counts as commercially viable parity under current conditions.
+
+Of course, NVIDIA will roll out next-gen silicon around Q3. Summing up the U.S.–China chip gap: the software ecosystem gap is disappearing, leaving a hardware gap of roughly "4x in compute density plus 2 years."
+
+Will we vertically integrate upstream into making our own chips? I certainly hope not! If you run a power plant, you don't manufacture your own turbines so long as someone sells reliable turbines at fair prices. AI will mint multiple trillion-dollar companies; focusing relentlessly on the core intelligence layer we do best is more than enough to make us one of them.
+
+We do build and operate all our own large-scale compute clusters—that's core. Designing silicon, we'd rather leave to partners.
+
+One quick note on enterprise (To-B) AI right now: under current model capabilities, enterprise revenue is demand-constrained, not compute-constrained. If enterprise demand were infinite today, with a ten-month GPU payback I'd simply buy infinite GPUs! Demand is growing fast, yet unlocking truly massive enterprise adoption awaits the next leaps in model capability.
+
+###### XIV. Multimodality, Scaling, and Low Cost
+We are actively building native multimodality—V4 and its successors will support native multimodality. Crucial as it is for consumer products, in our mental model multimodality is a modular component of intelligence—much like web search—rather than the central trunk of intelligence itself.
+
+On Scaling Laws: we remain firm believers. Larger scale reliably unlocks stronger capabilities; only GPU supply holds us back. When folks in Silicon Valley debate whether pre-training scaling is hitting a wall, that's a Silicon Valley problem—in China, none of us have enough compute to come anywhere near that wall across data, parameters, or compute spend! Whatever capital we raise goes straight into pushing scale as far as our hardware budget allows.
+
+Still, calling something a true next-generation model requires continual learning; until then, improvements will mostly mean lower cost, higher quality, and faster speed.
+
+Why do we obsess over compute efficiency when most startups barely mention low cost? Commercially driven startups hate talking about dirt-cheap inference—if it's cheap, how do you justify fat margins? For us, our engineers are everyday people with empathy: they know users pay out of pocket and that China faces acute compute scarcity, especially on domestic chips. Plus, higher algorithmic efficiency lets us train and serve much larger models on a fixed GPU budget. Where tech giants throw more hardware at inefficiency, efficiency is how we punch above our weight.
+
+###### XV. Those Who Take Less Will Defeat Those Who Take More
+Data accounts for roughly half of what makes a model great.
+
+Stepping back to macro strategy: suppose AI eventually accounts for 20% of global GDP. Why would aiming to capture 5% of global GDP yourself be doomed? Because someone willing to take 1% will beat you.
+
+On a spreadsheet, OpenAI's math for capturing a massive slice of global GDP might pencil out in isolation. In reality, a rival delivering comparable quality who happily settles for 1% of GDP will undercut them—and if someone else can survive on 0.1%, they'll undercut the 1% player, right down to the natural floor where a business stays viable and self-sustaining. Take too little, and you go bankrupt; reach for too much, and leaner challengers eat your lunch.
+
+Even before anyone collects a dollar, a vision built on capturing maximal spoils loses to a vision built on taking less. OpenAI assumed early on that it could corner the world, ensuring endless challengers—both inside the U.S. and from China, where companies are structurally content with thinner margins.
+
+Settling for a fair, reasonable return isn't post-hoc spin for us; it's how we've operated from the start because that's how the world actually works.
+
+###### XVI. How We Organize: Two Tracks, No Overtime
+Management at DeepSeek runs along two parallel tracks: bottom-up and top-down.
+
+Bottom-up: Researchers pursue whatever problems they find compelling—no micromanagement, no KPIs. So long as compute requirements are modest or fit within available slack, nobody even needs permission to run experiments.
+Top-down ("Formal" work): Company-wide coordinated pushes—say, shipping V4—where tasks are divided up and everyone pitches in.
+My rule of thumb is that "formal" top-down work should take up less than half of people's time, leaving over 50% completely unstructured for self-directed exploration. Ask different people whether DeepSeek is top-down or bottom-up, and you'll hear both—because both coexist.
+
+We also rarely work overtime, for two reasons:
+
+Research requires slack. Creative breakthroughs come from genuine curiosity and unhurried reflection; crack the whip relentlessly, and real research dies.
+Extreme focus. Restraint means saying no to almost everything non-essential, drastically shrinking our to-do list. You'll notice plenty of rough edges in our user-facing products that we haven't bothered polishing—that's deliberate, and part of our culture.
+
+##### Q&A Session
+###### Q1: Timeline and Architecture for Continual Learning
+
+Question: Could you share more on the timeline for a breakthrough in continual learning, and what architectural or algorithmic innovations are needed to get there?
+
+Liang Wenfeng: Teams are lean and the whole world is researching this right now. Investors today mostly talk about Agents; researchers like us are focused on learning and how to crack it.
+
+Continual learning probably isn't a single silver-bullet technique—it's a foundational problem requiring a combination of models, algorithms, and systems engineering. Lots of approaches are being explored globally.
+
+###### Q2: Open-Source Ecosystem & Domestic AI Hardware Lifecycles
+
+Question: First, thank you—your opening remarks about acting with deep goodwill really resonated with our own philosophy of cultivating oneself to benefit others, much like a banyan tree creating a thriving habitat for every bird without competing against them.
+
+Two questions:
+
+Ecosystem: How well can external teams currently reproduce your open-source models? Over the next two to three years, do you envision a "model matrix" where DeepSeek builds stronger foundation models while industry partners build vertical and application models on top?
+AI Hardware & Depreciation: Global giants are planning $100B-scale clusters. How long until China closes the hardware gap so compute doesn't bottleneck AGI? Won't smarter algorithms ("clever compute") and more energy-efficient chips converge from opposite ends? Also, if you depreciate H200 or Ascend 960 clusters over three years, is their real useful life four to five years—or could a 10,000-GPU cluster built today become obsolete redundancy in three years?
+Liang Wenfeng: Thank you. First, on talent and the ecosystem: every new wave—early websites, backend internet infrastructure, and now AI—starts with an acute talent crunch that resolves within two to three years as the industry trains people at scale. Even pilot shortages a decade ago cleared up quickly despite long training pipelines! AI talent shortages are already easing fast.
+
+Frankly, China has far too many companies building foundation models right now. America has converged to roughly three frontier players concentrating massive compute; China has scattered scarce compute across dozens of teams duplicating the exact same base work. Inevitably, China's foundation model market will consolidate—likely once players realize foundation models won't yield wildly inflated monopoly margins. Three or four players—say, two tech giants and two focused startups—are plenty to ensure fierce competition and price discipline.
+
+On ecosystem partnerships, we welcome win-win collaboration and have zero conflict of interest, even if our own bandwidth to hand-hold downstream verticals is limited. Foundation model labs won't swallow all the industry's profits anyway; differences boil down to timing and cost control—better cost discipline earns you a healthier margin, nothing more.
+
+###### Q3: Synthetic Data vs. Human Data Ceilings
+
+Question: Public text data has largely been tapped out. For self-iterating AGI, can synthetic/simulated data carry us forward, or does reliance on real human data cap AI at historical human levels?
+
+Liang Wenfeng: AI can definitely surpass historical human ceilings—look at AlphaGo playing Move 37, a move no human had ever conceived. Building atop articulated human knowledge, models can extrapolate well beyond us within broad domains, using a mix of real and synthetic data techniques.
+
+Right now, China's overall narrative vis-à-vis the U.S. is roughly: trailing by 12 to 24 months while using 1/20th of the compute. Our goal next is to rewrite that narrative—using a fraction of U.S. compute while compressing the lag to six months, then three months, and even pulling ahead in targeted areas where we choose to focus, even if an order-of-magnitude total compute gap rules out sweeping superiority everywhere at once.
+
+###### Q4: Recursive Improvement, Internal Dogfooding, Hardware Catch-Up & Release Cadence
+
+Question: Two quick technical questions:
+
+On continual learning (or Recursive Improvement): what's the core bottleneck today, and when might it break?
+Why sequence continual learning before broader general intelligence?
+Liang Wenfeng: On the bottleneck: frankly, nobody in the world has found a method that truly works yet! Everyone is still feeling their way in the dark. We have several promising leads, none proven end-to-end yet.
+
+Second, internally we care deeply about a specific principle: the primary user of our next model is DeepSeek itself. Before worrying about whether external users love a model, we want it to supercharge our own researchers' productivity so we can build the following generation faster. Using AI to accelerate our own AGI research is the fastest path forward—and if it genuinely helps our own researchers, external users usually find it great too.
+
+Why continual learning first? Because today's Agents stall out precisely where continual learning is missing. Crack continual learning first, and AI becomes an immensely powerful research collaborator that makes building broader general capabilities effortless—sparing us grueling, labor-intensive brute force.
+
+On domestic hardware timelines: First we solve software ecosystem confidence (within ~1 year), then wafer/packaging capacity over the next few years. We're bottlenecked on capacity this year, next year, and likely the year after—yet five years out, I'm optimistic capacity won't still hold China back.
+
+On organizational structure as we grow: Up to now we've had virtually no org chart. As headcount expands, we're already introducing structure where needed: stricter hierarchies for execution-heavy teams alongside flat, loose structures for exploratory research. Without that adjustment, key initiatives would stall.
+
+On release cadence: Our current online V4 build is still fairly rough in spots. A comfortable rhythm for me is shipping a new release roughly every two to three months—say, late April for the last one, late June for the next, steadily improving each iteration.
+
+At the ~50B active-parameter scale, our speed and quality will look fairly similar to the current wave of open-source models, while still trailing massive unreleased frontier models (like OCE's largest). Closing that gap requires stepping up to ~150B active parameters—which, optimistically, we might start training around year-end or Q2 next year.
+
+###### Q5: Nonlinear Takeoff, Scaling Ceilings & Embodied AI
+
+Question: Since you describe AGI as gradual rather than an abrupt jump, does that mean there's no tipping point? And does language-model scaling eventually lead into physical/embodied AI?
+
+Liang Wenfeng: There's no single discrete tipping point, yet progress is nonlinear—because AI accelerates AI research itself, compounding the curve. And right now, neither we nor U.S. labs see a ceiling on language-model scaling.
+
+Ultimately, though, the endgame has to include Embodied AI. Everyday human life—food, clothing, housing, physical care—doesn't happen inside a computer screen. Addressing real-world human labor inevitably leads into physical embodiment. Before embodiment, we want AGI to design our next-generation models; once embodied, we want it designing next-generation robots.
+
+###### Q6: Research Taste in an Era of Self-Evolving AI
+
+Question: Previous DeepSeek interviews emphasized taste and intuition over mere engineering optimization. Once AI self-evolves, does human taste still matter?
+
+Liang Wenfeng: AI doesn't lack taste or intuition even today! Ask it to write an essay—its taste and intuition are already solid. What it lacks is continual learning.
+
+###### Q7: Allocating Talent Between Exploratory Research ("Lottery Tickets") and Concrete Scaling Goals
+
+Question: Continual learning is open-ended research, whereas scaling coding agents (catching MILES, reaching Office/MIS levels) is concrete. How do you split researchers and compute between uncertain breakthroughs and concrete targets?
+
+Liang Wenfeng: Hitting "Office-level" capability looks concrete; "MIS-level" is still more of an aspiration than a certainty.
+
+Here's the key: exploratory research into continual learning consumes almost zero GPU or headcount resources. It doesn't need giant clusters or dedicated full-time project armies—it needs ideas and ongoing intellectual engagement. Internally we call it "drawing lottery tickets": low barrier to entry, anyone can take a swing, and nobody knows upfront whether talent or luck will strike gold. Unlike other labs, we treat it as first-class conversation and spend real mental energy debating it—without needing to starve model training or efficiency runs of GPUs.
+
+On hallucinations: That's a long-term, solvable post-training/product issue—important for UX, just not our top research bottleneck right now.
+
+On data annotation: High-end data labeling costs just as much in China as in the U.S.—China has zero cost advantage in expert annotation—and our lean capital base can't brute-force massive external labeling budgets the way U.S. labs do. Whether outsourced or in-house, labeling is painfully expensive. So we walk on two legs: prioritizing cost-effective labeling first, while roughly half of our core researchers spend half their time directly working on data. At this stage of AI, data is the crux of everything.
+
+###### Q8: Where China Can Outperform, Post-Training Timelines & Vertical Apps
+
+Question:
+
+Beyond efficiency, where might Chinese models beat U.S. ones?
+Will you ramp up post-training spend after this round?
+Anthropic is pushing into vertical apps (finance, legal, healthcare)—will DeepSeek?
+Liang Wenfeng:
+
+Structural edges: Cost and product/UX. U.S. labs aren't forced to sweat inference costs, so they underinvest in efficiency, whereas for us it's existential. And Chinese teams have strong product instincts. Outside of cost and product UX, I wouldn't claim structural advantages.
+Post-training & high-quality data: We'll definitely invest more, though the real bottleneck isn't money or GPUs—it's calendar time. OpenAI and Anthropic started much earlier; Chinese teams really dug into high-end post-training data only over the past six months. Even with plenty of cash, scaling high-quality data pipelines has a natural speed limit. Give it a year, and domestic teams should be in good shape.
+Verticals vs. Coding: China's commercial landscape differs from America's, so it's too early to lock in vertical playbooks like finance or medicine. Right now, general-purpose Agents—and above all, Coding Agents—come first, since strong coding agents unlock vast downstream vertical capabilities anyway.
+###### Q9: Balancing Pure AGI Research with Capital Markets & Public Shareholders
+
+Question: As DeepSeek takes on outside capital and eventually faces public markets, how will you balance pure AGI research with shareholder expectations?
+
+Liang Wenfeng: Honestly, we can deliver both. If enterprise API revenue hits several hundred million dollars this year alongside an active consumer base—and grows further next year—we won't be far from net profitability, moving past pure cash-burn mode.
+
+Even in a worst-case scenario where frontier AI progress froze tomorrow, simply running and optimizing our API business could comfortably sustain a public company. High operational leverage in a hyper-growth sector gives us a solid commercial floor while we chase a much bigger dream.
+
+###### Q10: Organizational Precedents—Is DeepSeek Like Bell Labs?
+
+Question: Does DeepSeek model itself after historical institutions like Bell Labs, or are you charting entirely new territory?
+
+Liang Wenfeng: We don't copy anyone—every organizational choice grew organically out of first-principles trade-offs in our real-world constraints.
+
+And we are fundamentally different from Bell Labs. Bell Labs had an explicit mandate not to worry about commercial survival. We are a private company—the government doesn't hand us a single cent—so ultimately we must earn our keep. Enterprise revenue matters deeply to our long-term survival, even if right now we treat it lightly. History is full of great companies driven by pursuits beyond profit; far from hurting their businesses, having a higher mission ultimately made them more commercially successful. We're still a business—we're simply deliberate about which money we make, when, how much, and how.
+
+###### Q11: 150B–250B Benchmarks & TileLang Inference Efficiency
+
+Question: Two quick closing questions:
+
+Does your planned 150B–250B active-parameter model target O4.7 or another benchmark?
+Moving away from low-level CUDA/PTX toward TileLang for inference—does that introduce a short-term efficiency penalty, or improve efficiency?
+Liang Wenfeng: It dramatically improves development efficiency—with virtually zero downside! Instead of being chained to writing verbose low-level CUDA/PTX, engineers write compact, high-level TileLang code much faster. We even have an internal project training AI to write TileLang kernels automatically—though right now humans write all our TileLang code, and it's already way faster to develop than raw CUDA.
+
+Question: Even at the hardware execution level—no performance hit?
+
+Liang Wenfeng: Maybe a 1% to 2% execution loss, which is completely acceptable.
+
+Question: Got it, crystal clear. Thank you!
+
+Liang Wenfeng: Any other questions? ... Alright, if there are no more questions, let's wrap up here for today. Thank you all very much for your time.

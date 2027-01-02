@@ -1,0 +1,435 @@
+# TetoServer
+
+![TETO!](https://files.catbox.moe/6ju5q2.png) | The following is an overview of setting up a Minecraft server on an old X99 Xeon CPU, along with a separate, RPi 2W waking service. \n \n FEB 2026
+------ | ------
+
+[TOC2]
+
+## Hardware
+
+TetoServer is an Chinese X99 board 
+* QIYIDA X99 motherboard set kit LGA2011-3 
+* Xeon E5 2680 V4 w/ 6 pipe CPU cooler
+* 32GB 3200MHz 4 channels DDR4 ECC (2x16)
+* GTX-1030 2GB DDR5
+* 128 GB M2 SSD
+* Intel 3168NGW M.2 Wi-Fi card
+* High Power HPL-1000BR-F14S 1000W PS
+
+All is sitting in an iBuyPower ATX case with the 1000W PS I picked up off the curb and cleaned... old cases are super gross... it actually uses lmao #6 SAE screws vs. metric. Lots of LED fans (b/c why not) and custom 3D printed standoffs, LED strip holders, etc. to fit the free case.
+
+RinWaker is an RPI 2W with a simple switch and power sensor attached via GPIO. It can pulse the power switch, and tell whether TetoServer is on or off. 
+
+Both computers sit on WiFi, not LAN, as the network cable's aren't easy to run here. 
+
+## Server Software
+
+I used a  basic Ubuntu Server, 24.X version. In retrospect, I could (and probably should) have used Debian instead as it's the same flavor of Linux but much more stable... in other words, changes less over time. 
+
+Don't install "desktop" versions, as they'll have an XWindow layer that you don't want or need for a headless server. 
+
+## Setting up Minecraft via PaperMC
+
+I set up "vanilla" Minecraft first, then PaperMC. The latter's much more stable, so will try to describe that install instead. 
+
+sudo apt install openjdk-17-jre-headless -y
+java -version
+You should see openjdk17
+
+I created a decicated Minecraft user to run things and created directory there:
+```
+sudo adduser minecraft
+su - minecraft
+mkdir ~/mcserver
+cd ~/mcserver
+```
+
+Download the Minecraft Server JAR. Go to: https://www.minecraft.net/en-us/download/server
+
+Copy the server.jar link for the version you want. Example: wget https://piston-data.mojang.com/v1/objects/<HASH>/server.jar
+
+Rename for convenience: mv server.jar minecraft_server.jar
+
+Accept the EULA (Required). First run (this will fail but generate files): java -Xmx2G -Xms1G -jar minecraft_server.jar nogui
+
+Edit the EULA: nano eula.txt. Change: eula=false to true. Save and exit.
+
+Configure the Server. Edit server.properties: nano server.properties
+
+Important settings for LAN PC play:
+```
+gamemode=survival
+difficulty=normal
+online-mode=true
+max-players=10
+view-distance=10
+simulation-distance=6
+motd=My Local Minecraft Server
+```
+Do NOT change server-ip — leave it blank. Save and exit.
+
+Start the Server: java -Xmx2G -Xms1G -jar minecraft_server.jar nogui
+
+When you see: Done (xx.xxxs)! For help, type "help" The server is live.
+
+Find the Server’s Local IP Address. On the Ubuntu machine: ip a
+
+Look for something like: inet 192.168.1.50 That’s the IP your PCs will connect to. Add the server via the machines running Minecraft Java. Example: 192.168.1.50:25565
+
+Remote players will come in via Tailscale, so tnstall Tailscale on the Xeon. 
+```
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+```
+You’ll be prompted to authenticate via a web browser. After setup, your Xeon will have a Tailscale IP, something like 100.x.x.x.
+
+Now, install Tailscale on Player Machines. Have each remote player install Tailscale on their PC: https://tailscale.com/download
+
+They log in with their Tailscale account (or yours if you want to manage it centrally). Each PC will now have a Tailscale IP on the same virtual network.
+
+
+## Tailscale Server Setup: Port Routing
+**Insert TailScale Server Setup Here**
+
+## Minecraft systemd service to Restart on Power On
+
+To have Minecraft launch on power on automatically, set up SystemD job. Create a Start Script. As user minecraft:
+```
+su - minecraft
+cd ~/mcserver
+nano start.sh
+```
+```
+#!/bin/bash
+java -Xms8G -Xmx12G \
+  -XX:+UseG1GC \
+  -XX:+ParallelRefProcEnabled \
+  -XX:MaxGCPauseMillis=200 \
+  -XX:+UnlockExperimentalVMOptions \
+  -XX:+DisableExplicitGC \
+  -XX:+AlwaysPreTouch \
+  -jar minecraft_server.jar nogui
+```
+
+Make it executable: chmod +x start.sh
+
+Nowm create the systemd Service. Exit back to your admin user, and sudo nano /etc/systemd/system/minecraft.service
+```
+[Unit]
+Description=Minecraft Server
+After=network.target
+
+[Service]
+User=minecraft
+WorkingDirectory=/home/minecraft/mcserver
+ExecStart=/home/minecraft/mcserver/start.sh
+Restart=on-failure
+RestartSec=10
+Nice=5
+KillSignal=SIGTERM
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Now enable and Start the Service:
+```
+sudo systemctl daemon-reexec
+sudo systemctl daemon-reload
+sudo systemctl enable minecraft
+sudo systemctl start minecraft
+```
+
+Check status: sudo systemctl status minecraft
+Viewing Logs: journalctl -u minecraft -f
+
+## TetoServer Deathbot
+
+TetoServer publishes statues changes as they occur. Namely, player joins, deaths, server up and down. 
+
+Create a Discord Webhook: 
+* Discord → Server Settings → Integrations
+* Webhooks → New Webhook
+* Select channel (e.g. #server-feed)
+* Name it: TetoServer
+Copy Webhook URL Example: https://discord.com/api/webhooks/XXXXXXXX/YYYYYYYY
+
+Create python script and install under user minecraft
+```
+mkdir ~/teto-deathbot
+cd ~/teto-deathbot
+nano deathbot.py
+```
+Deathbot Python code at bottom of rentry. 
+
+Automate via systemd. Create a systemd service file: sudo nano /etc/systemd/system/teto-deathbot.service
+```
+[Unit]
+Description=TetoServer Discord Death Bot
+After=network.target
+
+[Service]
+Type=simple
+User=minecraft
+WorkingDirectory=/home/minecraft/teto-deathbot
+ExecStart=/usr/bin/python3 /home/minecraft/teto-deathbot/deathbot.py
+Restart=on-failure
+RestartSec=10s
+```
+Create a timer to run it every minute. Instead of leaving the script running indefinitely, we can run it every minute, just like cron. sudo nano /etc/systemd/system/teto-deathbot.timer
+```
+[Unit]
+Description=Run TetoServer Discord Death Bot every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Unit=teto-deathbot.service
+
+[Install]
+WantedBy=timers.target
+```
+Reload systemd, start timer, and check status:
+```
+sudo systemctl daemon-reload
+sudo systemctl enable --now teto-deathbot.timer
+systemctl status teto-deathbot.timer
+systemctl list-timers | grep teto
+journalctl -u teto-deathbot.service -f
+```
+
+## TetoServer Power Off
+
+TetoServer has a service that automatically turns the server off if no players for 1 hour. It works by using RCON and quering Minecraft directly. 
+
+Step 1: Enable RCON (if not already)
+
+In server.properties:
+```
+enable-rcon=true
+rcon.password=STRONG_PASSWORD
+rcon.port=25575
+```
+Restart the server.
+
+Install an RCON client. I had to install from source. 
+1. Install build dependencies
+```
+sudo apt update
+sudo apt install -y git build-essential
+```
+2. Clone and build mcrcon
+```
+cd /tmp
+git clone https://github.com/Tiiffi/mcrcon.git
+cd mcrcon
+make
+```
+
+You should end up with a binary called mcrcon. Install it system-wide: sudo install -m 755 mcrcon /usr/local/bin/mcrcon
+Verify: mcrcon -v. If you see a version string — you’re golden.
+
+Create an idle-shutdown script. Bash code at bottom. 
+
+Run it via cron, every 5 minutes. sudo crontab -e. Add: */5 * * * * /usr/local/bin/mc_idle_shutdown.sh
+
+## Code
+### TetoServer Python code deathbot.py
+```
+import os
+import json
+import requests
+import re
+
+LOG_FILE = "/home/minecraft/mcserver/logs/latest.log"
+STATE_FILE = "/home/minecraft/teto-deathbot/state.json"
+WEBHOOK_URL = "https://discord.com/api/webhooks/REDACTED"
+
+DEATH_KEYWORDS = [
+    "was slain by",
+    "fell from a high place",
+    "fell off",
+    "drowned",
+    "burned to death",
+    "tried to swim in lava",
+    "was shot by",
+    "was blown up by",
+    "was killed by",
+    "starved to death"
+]
+
+ADVANCEMENT_KEYWORDS = [
+    "has made the advancement"
+]
+
+JOINLEAVE_KEYWORDS = [
+    "joined the game",
+    "left the game"
+]
+
+#SERVERSTOP_KEYWORDS = [
+#    "Stopping server"
+#]
+
+SERVERSTART_KEYWORDS = [
+    "Starting minecraft server"
+]
+
+def load_state():
+    if os.path.exists(STATE_FILE):
+        with open(STATE_FILE, "r") as f:
+            return json.load(f)
+    return {"offset": 0, "inode": None}
+
+def save_state(offset, inode):
+    with open(STATE_FILE, "w") as f:
+        json.dump({"offset": offset, "inode": inode}, f)
+
+def is_death(line):
+    return any(keyword in line for keyword in DEATH_KEYWORDS)
+
+def extract_death_message(line):
+    match = re.search(r"message:\s*'([^']+)'", line)
+    if match:
+        return match.group(1)
+    return None
+
+def is_advancement(line):
+    return any(keyword in line for keyword in ADVANCEMENT_KEYWORDS)
+
+def is_joinleave(line):
+    return any(keyword in line for keyword in JOINLEAVE_KEYWORDS)
+
+#def is_serverstop(line):
+#    return any(keyword in line for keyword in SERVERSTOP_KEYWORDS)
+
+def is_serverstart(line):
+    return any(keyword in line for keyword in SERVERSTART_KEYWORDS)
+
+def post_to_discord(message):
+    payload = {"content": message}
+    requests.post(WEBHOOK_URL, json=payload, timeout=5)
+
+def main():
+    # Load previous state
+    state = load_state()
+    saved_offset = state.get("offset", 0)
+    saved_inode = state.get("inode")
+
+    # Get current log file stats
+    stat = os.stat(LOG_FILE)
+    current_inode = stat.st_ino
+    current_size = stat.st_size
+
+    # Detect log rotation or truncation
+    if saved_inode != current_inode or saved_offset > current_size:
+        saved_offset = 0
+
+    # Read new log entries
+    with open(LOG_FILE, "r", encoding="utf-8", errors="ignore") as f:
+        f.seek(saved_offset)
+        new_lines = f.readlines()
+        new_offset = f.tell()
+
+    # Process new lines
+    for line in new_lines:
+        if "Server thread/INFO" not in line:
+            continue
+
+        clean_line = line.split("]: ", 1)[-1].strip()
+
+        if is_death(line):
+            # Handle deaths
+            msg = extract_death_message(line)
+            if not msg:
+               msg = clean_line
+            post_to_discord(f"☠️ **{msg}**")
+
+        elif is_joinleave(line):
+            # Handle join and leave messages
+            post_to_discord(f"👋 **{clean_line}**")
+
+        elif is_serverstart(line):
+            # Handle server start
+            post_to_discord("🚀 **TetoServer has restarted!**")
+
+       #elif is_serverstop(line):
+            # Handle server stop. Doesn't work b/c the job runs every minute, and shutdown is a few seconds
+            #post_to_discord("🛑 **Server is shutting down!**")
+
+        elif is_advancement(line):
+            # Example: Player123 has made the advancement [Stone Age]
+            parts = clean_line.split("has made the advancement")
+            if len(parts) == 2:
+                player = parts[0].strip()
+                advancement = parts[1].strip().strip("[]")
+                post_to_discord(f"🎉 **{player}** unlocked **{advancement}**!")
+
+    # Save updated state
+    save_state(new_offset, current_inode)
+
+if __name__ == "__main__":
+    main()
+```
+### TetoServer Shutdown Bash Code
+```
+
+#!/bin/bash
+
+RCON_PASS="REDACTED"
+RCON_PORT=25575
+WEBHOOK_URL="https://discord.com/api/webhooks/REDACTED"
+
+IDLE_FILE="/tmp/mc_idle_shutdown.log"
+IDLE_LIMIT=$((1 * 60 * 60)) # 1 hours in seconds
+
+now=$(date +%s)
+
+# Query player list
+players=$(mcrcon -H 127.0.0.1 -P $RCON_PORT -p "$RCON_PASS" "list" 2>/dev/null)
+
+# Check if RCON command succeeded
+if [ $? -ne 0 ]; then
+    # Server might not be running or RCON failed (new boot or minecraft down)
+    exit 1
+fi
+
+# If players online, update timestamp
+if echo "$players" | grep -q "There are [1-9]"; then
+    echo "$now" > "$IDLE_FILE"
+    exit 0
+fi
+
+# If no players are online
+# Check if file exists, if not create it
+if [ ! -f "$IDLE_FILE" ]; then
+    echo "$now" > "$IDLE_FILE"
+    exit 0
+fi
+
+last_active=$(cat "$IDLE_FILE")
+idle_time=$((now - last_active))
+
+# Shutdown if idle too long
+if [ "$idle_time" -ge "$IDLE_LIMIT" ]; then
+    MESSAGE="I am going to sleep. Ping RinWaker to wake me back up."
+
+    # Discord notification
+    curl -s -X POST \
+        -H "Content-Type: application/json" \
+        -d "{\"content\":\"$MESSAGE\"}" \
+        "$WEBHOOK_URL"
+
+    # In-game warning
+    mcrcon -H 127.0.0.1 -P $RCON_PORT -p "$RCON_PASS" \
+        "say §eServer is shutting down due to inactivity."
+
+    sleep 10
+
+    # Graceful shutdown
+    mcrcon -H 127.0.0.1 -P $RCON_PORT -p "$RCON_PASS" "stop"
+    sleep 30
+    sudo /sbin/shutdown -h now
+fi
+```
